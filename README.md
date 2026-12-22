@@ -2,7 +2,7 @@
 
 Compare what a fragrance costs per milliliter across stores, with shipping included.
 
-**Status:** the foundation is in place. You can search and open fragrances. The fragrances are real, but the shops and prices are made up until real price feeds are connected.
+**Status:** the foundation is in place. You can search and open fragrances. The 26 starter fragrances are real products, but their notes and years were typed in by hand and not checked against a source. The shops and prices are made up. Both get replaced when real data sources are connected.
 
 ## Run it
 
