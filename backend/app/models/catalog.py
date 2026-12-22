@@ -3,7 +3,7 @@
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, Numeric, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, Index, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, CreatedAt, text_enum
@@ -66,6 +66,7 @@ class Fragrance(CreatedAt, Base):
     concentration: Mapped[Concentration] = mapped_column(text_enum(Concentration, "concentration"))
     gender: Mapped[Gender | None] = mapped_column(text_enum(Gender, "gender"))
     release_year: Mapped[int | None]
+    parfumo_url: Mapped[str | None] = mapped_column(Text)
 
     brand: Mapped[Brand] = relationship(back_populates="fragrances")
     notes: Mapped[list["FragranceNote"]] = relationship(
@@ -76,6 +77,7 @@ class Fragrance(CreatedAt, Base):
     __table_args__ = (
         # The leading brand_id also makes this the index for "all fragrances of a brand".
         UniqueConstraint("brand_id", "name", "concentration"),
+        CheckConstraint("parfumo_url LIKE 'https://www.parfumo.com/%'", name="parfumo_url_host"),
         # Trigram index: finds a piece of text inside a name without reading every row.
         Index(
             "ix_fragrances_name_trgm",

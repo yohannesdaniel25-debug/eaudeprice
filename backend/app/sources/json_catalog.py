@@ -24,6 +24,7 @@ class JsonCatalogSource:
                 brand_country=row.get("brand_country"),
                 gender=Gender(row["gender"]) if row.get("gender") else None,
                 release_year=row.get("release_year"),
+                parfumo_url=row.get("parfumo_url"),
                 notes={NotePosition(p): names for p, names in row.get("notes", {}).items()},
                 variants=[
                     (Decimal(str(size)), VariantKind.BOTTLE) for size in row.get("sizes_ml", [])

@@ -22,9 +22,9 @@ export function groupOffers(offers: Offer[]): OfferGroup[] {
     );
 }
 
-/** The offer worth headlining. An old or sold out price must never be the headline. */
+/** The offer worth headlining. A sold out price must never be the headline. */
 export function bestOffer(offers: Offer[]): Offer | undefined {
-  return offers.find((offer) => offer.in_stock && !offer.is_stale);
+  return offers.find((offer) => offer.in_stock);
 }
 
 /** The size with the lowest total, preferring full bottles. This matches the search page. */

@@ -75,6 +75,14 @@ def test_second_import_updates_facts_but_keeps_the_link(
     assert [n["name"] for n in body["notes"]] == ["Pepper"]
 
 
+def test_a_source_without_a_parfumo_link_keeps_the_saved_one(session: Session) -> None:
+    url = "https://www.parfumo.com/Perfumes/Dior/Sauvage_Eau_de_Toilette"
+    import_catalog(session, FakeSource("a", replace(SAUVAGE, parfumo_url=url)))
+    import_catalog(session, FakeSource("b", SAUVAGE))
+
+    assert session.scalars(select(Fragrance.parfumo_url)).one() == url
+
+
 def test_two_sources_share_one_fragrance(session: Session) -> None:
     import_catalog(session, FakeSource("a", SAUVAGE))
     import_catalog(session, FakeSource("b", replace(SAUVAGE, external_id="xyz")))

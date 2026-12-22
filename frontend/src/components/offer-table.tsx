@@ -27,49 +27,18 @@ export function OfferTable({ offers, best, now }: Props) {
         </thead>
         <tbody>
           {offers.map((offer) => (
-            <tr
-              key={offer.listing_id}
-              className={`*:h-16 *:border-b *:border-line *:pr-3 ${rowColor(offer, best)}`}
-            >
-              <th scope="row" className="pl-3">
-                {offer.retailer}
-                <Warning offer={offer} />
-              </th>
-              <td>{money(offer.price_cents, offer.currency)}</td>
-              <td>{shippingLabel(offer)}</td>
-              <td className="text-xl font-bold">{money(offer.total_cents, offer.currency)}</td>
-              <td>{money(offer.price_per_ml_cents, offer.currency)}</td>
-              <td className="text-muted">{timeAgo(offer.last_checked_at, now)}</td>
-              <td>
-                <StoreLink offer={offer} primary={offer === best} className="min-h-11 w-full">
-                  Go to store
-                </StoreLink>
-              </td>
-            </tr>
+            <TableRow key={offer.listing_id} offer={offer} isBest={offer === best} now={now} />
           ))}
         </tbody>
       </table>
 
       <ul className="border-t-2 border-ink md:hidden">
         {offers.map((offer) => (
-          <li key={offer.listing_id} className={`border-b border-line ${rowColor(offer, best)}`}>
-            <a
-              href={offer.url}
-              rel="sponsored noopener"
-              className="flex min-h-15 items-center gap-3 px-3 py-2"
-            >
-              <span className="flex-1">
-                <span className="block font-bold">{offer.retailer}</span>
-                <span className="block text-[13px] text-muted">{phoneDetails(offer)}</span>
-                <span className="block text-[13px] text-muted">
-                  Checked {timeAgo(offer.last_checked_at, now)}
-                </span>
-                <Warning offer={offer} />
-              </span>
-              <span className="text-xl font-bold">
-                {money(offer.total_cents, offer.currency)}
-              </span>
-            </a>
+          <li
+            key={offer.listing_id}
+            className={`border-b border-line ${offer === best ? "bg-tint" : ""}`}
+          >
+            <PhoneRow offer={offer} now={now} />
           </li>
         ))}
       </ul>
@@ -77,14 +46,70 @@ export function OfferTable({ offers, best, now }: Props) {
   );
 }
 
-function rowColor(offer: Offer, best: Offer | undefined): string {
-  if (offer === best) return "bg-tint";
-  return offer.in_stock && !offer.is_stale ? "" : "text-muted";
+function TableRow({ offer, isBest, now }: { offer: Offer; isBest: boolean; now: number }) {
+  const checked = <td className="text-muted">{timeAgo(offer.last_checked_at, now)}</td>;
+  if (!offer.in_stock) {
+    return (
+      <tr className="text-muted *:h-16 *:border-b *:border-line *:pr-3">
+        <th scope="row" className="pl-3">
+          {offer.retailer}
+        </th>
+        <td />
+        <td />
+        <td>Out of stock</td>
+        <td />
+        {checked}
+        <td />
+      </tr>
+    );
+  }
+  return (
+    <tr className={`*:h-16 *:border-b *:border-line *:pr-3 ${isBest ? "bg-tint" : ""}`}>
+      <th scope="row" className="pl-3">
+        {offer.retailer}
+      </th>
+      <td>{money(offer.price_cents, offer.currency)}</td>
+      <td>{shippingLabel(offer)}</td>
+      <td className="text-xl font-bold">{money(offer.total_cents, offer.currency)}</td>
+      <td>{money(offer.price_per_ml_cents, offer.currency)}</td>
+      {checked}
+      <td>
+        <StoreLink offer={offer} primary={isBest} className="min-h-11 w-full">
+          Go to store
+        </StoreLink>
+      </td>
+    </tr>
+  );
 }
 
-function Warning({ offer }: { offer: Offer }) {
-  const text = !offer.in_stock ? "Out of stock" : offer.is_stale ? "Old price, check first" : null;
-  return text && <span className="block text-[13px] font-normal">{text}</span>;
+function PhoneRow({ offer, now }: { offer: Offer; now: number }) {
+  const layout = "flex min-h-15 items-center gap-3 px-3 py-2";
+  const checked = (
+    <span className="block text-[13px] text-muted">
+      Checked {timeAgo(offer.last_checked_at, now)}
+    </span>
+  );
+  if (!offer.in_stock) {
+    return (
+      <div className={`${layout} text-muted`}>
+        <span className="flex-1">
+          <span className="block font-bold">{offer.retailer}</span>
+          {checked}
+        </span>
+        <span>Out of stock</span>
+      </div>
+    );
+  }
+  return (
+    <a href={offer.url} rel="sponsored noopener" className={layout}>
+      <span className="flex-1">
+        <span className="block font-bold">{offer.retailer}</span>
+        <span className="block text-[13px] text-muted">{phoneDetails(offer)}</span>
+        {checked}
+      </span>
+      <span className="text-xl font-bold">{money(offer.total_cents, offer.currency)}</span>
+    </a>
+  );
 }
 
 function phoneDetails(offer: Offer): string {

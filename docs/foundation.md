@@ -24,7 +24,7 @@ brands -< fragrances -< variants -< listings -< price_history
        fragrance_notes >- notes     retailers
 ```
 
-`-<` means "one to many". Dior Sauvage EDT is one **fragrance**. The 100 ml bottle and the 100 ml tester are two **variants**. Each shop selling one of them has a **listing**, with the current price. Each past price is a row in **price_history**.
+`-<` means "one to many". Dior Sauvage EDT is one **fragrance**. The 100 ml bottle and the 100 ml tester are two **variants**. Each shop selling one of them has a **listing**, with the current price. Each past price is a row in **price_history**, with its shipping cost.
 
 **Why.** This is *normalization*: each fact is stored once. If the brand name were copied onto every listing, fixing a typo would mean changing thousands of rows, and missing one would leave the data disagreeing with itself.
 
@@ -35,6 +35,7 @@ brands -< fragrances -< variants -< listings -< price_history
 - **Money is stored as whole cents.** Computers store decimals in binary, where 0.1 has no exact value, so `0.1 + 0.2` gives `0.30000000000000004`. Integers are exact.
 - **The database refuses bad data.** Rules such as "a price is above zero" and "a link starts with http" are constraints in Postgres, not only checks in Python. A bug in any program still cannot save a broken row. The link rule is also a security rule: it stops a poisoned feed from planting a `javascript:` link.
 - **`price_history` only grows.** Rows are added when a price or the stock changes, and never edited.
+- **The price graph is worked out from `price_history`.** The rows record *changes*, not one price per day. To draw the lowest price, the server walks through the changes of all stores in time order, remembers each store's latest total, and writes a point whenever the lowest one moves. If nobody has stock, the line has a gap. The code is in `services/price_history.py`.
 - **`listings` repeats the latest price on purpose.** It could be looked up in the history, but nearly every page needs it. Storing it twice trades a little duplication for much faster reads. This is called *denormalization*.
 
 > *Interview: how do you stop an import from creating duplicates?* `(retailer_id, external_id)` is unique, so a second insert of the same product fails or becomes an update.
@@ -93,7 +94,7 @@ This project uses sync. Celery jobs are sync, so the API and the worker can shar
 
 The Next.js server keeps each API answer for about 10 minutes. The heading and layout are built in advance, so they show at once while the prices load. This is the outer cache layer. The Redis layer comes in week 4, after measuring, so you can state a real before and after number.
 
-Because a page may be a few minutes old, each price shows when it was checked. A price older than 48 hours is marked, and it is never used as the headline.
+Because a page may be a few minutes old, each price shows when it was checked. A store whose price has not been checked for 48 hours is left out until it is checked again. A store without stock stays in the list, but only says "Out of stock".
 
 ## 9. Security choices already in place
 
@@ -113,6 +114,6 @@ Because a page may be a few minutes old, each price shows when it was checked. A
 - **Login and 2FA.** To be built together, step by step. There are no user tables yet.
 - **Real prices, and matching products between shops.** The interface is ready, but no source is connected.
 - **Typo tolerance and ranking in search.** Search finds exact pieces of a name for now.
-- **Price chart, Redis cache, rate limits, alerts and deployment.**
+- **Redis cache, rate limits, alerts and deployment.**
 - **Prices in other currencies.** Only US dollars are compared, because ranking euros against dollars needs exchange rates.
 - **A true 404 status.** An unknown fragrance shows the "not found" page, but with status 200, because the page starts sending before the lookup finishes. Next.js tells search engines not to index it.

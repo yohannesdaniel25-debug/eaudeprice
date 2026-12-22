@@ -116,17 +116,24 @@ def get_fragrance(session: Session, slug: str) -> FragranceDetail | None:
             for n in notes
         ],
         offers=list_offers(session, fragrance.id),
+        parfumo_url=fragrance.parfumo_url,
     )
 
 
 def list_offers(session: Session, fragrance_id: int) -> list[OfferOut]:
-    """Every offer for a fragrance: in stock first, then cheapest per ml."""
-    stale_before = stale_cutoff()
+    """Every recently checked offer: in stock first, then cheapest per ml.
+
+    Within one size, cheapest per ml and lowest total are the same order.
+    """
     rows = session.execute(
         select(Listing, Variant, Retailer.name, total_cents, price_per_ml)
         .join(Listing.variant)
         .join(Listing.retailer)
-        .where(Variant.fragrance_id == fragrance_id, Listing.currency == DEFAULT_CURRENCY)
+        .where(
+            Variant.fragrance_id == fragrance_id,
+            Listing.currency == DEFAULT_CURRENCY,
+            Listing.last_checked_at >= stale_cutoff(),
+        )
         .order_by(Listing.in_stock.desc(), price_per_ml, Listing.id)
     )
     return [
@@ -143,7 +150,6 @@ def list_offers(session: Session, fragrance_id: int) -> list[OfferOut]:
             currency=listing.currency,
             in_stock=listing.in_stock,
             last_checked_at=listing.last_checked_at,
-            is_stale=listing.last_checked_at < stale_before,
         )
         for listing, variant, retailer, total, per_ml in rows
     ]

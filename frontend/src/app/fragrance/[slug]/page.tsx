@@ -5,8 +5,16 @@ import { Suspense } from "react";
 
 import { Bottle } from "@/components/bottle";
 import { OfferTable } from "@/components/offer-table";
+import { PriceChart } from "@/components/price-chart";
 import { StoreLink } from "@/components/store-link";
-import { type FragranceDetail, getFragrance } from "@/lib/api";
+import {
+  type FragranceDetail,
+  getFragrance,
+  getPriceHistory,
+  HISTORY_DAYS,
+  type Offer,
+} from "@/lib/api";
+import { toSteps } from "@/lib/chart";
 import { describe, money, sizeLabel } from "@/lib/format";
 import { bestOffer, defaultGroup, groupOffers } from "@/lib/offers";
 
@@ -99,17 +107,22 @@ async function Fragrance({ params, searchParams }: Props) {
 
       {selected && (
         <section className="mb-12">
-          <h2 className="mb-2 text-2xl">
-            {selected.offers.length} {selected.offers.length === 1 ? "store" : "stores"}, cheapest
-            first
-          </h2>
+          <h2 className="mb-2 text-2xl">Stores</h2>
           <OfferTable offers={selected.offers} best={best} now={loadedAt} />
           <p className="mt-3 text-sm text-muted">
             EauDePrice may earn a commission from store links. It never changes the order.
           </p>
         </section>
       )}
-      <Notes notes={fragrance.notes} />
+      {/* The extra space at the bottom keeps the fixed phone button off the last row. */}
+      <div className="flex flex-wrap gap-x-16 gap-y-12 max-md:pb-16">
+        {selected && (
+          <Suspense fallback={<div className="h-80 min-w-0 flex-[2_1_480px]" />}>
+            <History slug={slug} offer={selected.offers[0]} now={loadedAt} />
+          </Suspense>
+        )}
+        <Notes fragrance={fragrance} />
+      </div>
     </>
   );
 }
@@ -120,13 +133,13 @@ const POSITIONS = [
   ["base", "Base"],
 ] as const;
 
-function Notes({ notes }: Pick<FragranceDetail, "notes">) {
-  if (notes.length === 0) return null;
+function Notes({ fragrance }: { fragrance: FragranceDetail }) {
+  const { name, notes, parfumo_url } = fragrance;
+  if (notes.length === 0 && !parfumo_url) return null;
   return (
-    // The extra space at the bottom keeps the fixed phone button off the last row.
-    <section className="max-w-xl max-md:pb-16">
+    <section className="flex-[1_1_300px]">
       <h2 className="mb-3 text-xl">Notes</h2>
-      <dl>
+      <dl className="border-b border-line">
         {POSITIONS.map(([position, label]) => {
           const matching = notes.filter((note) => note.position === position);
           if (matching.length === 0) return null;
@@ -148,6 +161,29 @@ function Notes({ notes }: Pick<FragranceDetail, "notes">) {
           );
         })}
       </dl>
+      {parfumo_url && (
+        <a
+          href={parfumo_url}
+          rel="noopener"
+          className="inline-block py-3 text-[15px] font-semibold text-accent underline"
+        >
+          See {name} on Parfumo
+        </a>
+      )}
+    </section>
+  );
+}
+
+async function History({ slug, offer, now }: { slug: string; offer: Offer; now: number }) {
+  const history = await getPriceHistory(slug, offer.size_ml, offer.kind);
+  const steps = toSteps(history.points, now);
+  if (steps.length === 0) return null;
+  return (
+    <section className="min-w-0 flex-[2_1_480px] max-md:basis-full">
+      <h2 className="mb-5 text-xl">
+        Lowest price for {sizeLabel(offer).toLowerCase()}, last {HISTORY_DAYS} days
+      </h2>
+      <PriceChart steps={steps} currency={history.currency} now={now} days={HISTORY_DAYS} />
     </section>
   );
 }

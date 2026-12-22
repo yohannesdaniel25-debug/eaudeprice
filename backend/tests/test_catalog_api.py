@@ -89,7 +89,7 @@ def test_fragrance_without_offers_has_no_best_price(client: TestClient, session:
     assert body["offers"] == []
 
 
-def test_old_offers_are_marked_stale(client: TestClient, session: Session) -> None:
+def test_offers_not_checked_for_48_hours_are_left_out(client: TestClient, session: Session) -> None:
     fragrance = add_fragrance(session, "Dior", "Sauvage")
     now = datetime.now(UTC)
     add_offer(session, fragrance, price_cents=100, last_checked_at=now - timedelta(hours=49))
@@ -97,7 +97,7 @@ def test_old_offers_are_marked_stale(client: TestClient, session: Session) -> No
 
     offers = client.get(f"/api/v1/fragrances/{fragrance.slug}").json()["offers"]
 
-    assert [o["is_stale"] for o in offers] == [True, False]
+    assert [o["total_cents"] for o in offers] == [200]
 
 
 def test_search_matches_words_across_name_and_brand(client: TestClient, session: Session) -> None:

@@ -26,10 +26,10 @@ def import_catalog(session: Session, source: CatalogSource) -> int:
 
 def _import_one(session: Session, source: str, raw: RawFragrance) -> None:
     brand_id = _upsert_brand(session, raw)
-    values = {
-        "gender": raw.gender,
-        "release_year": raw.release_year,
-    }
+    values: dict[str, object] = {"gender": raw.gender, "release_year": raw.release_year}
+    # Most sources know nothing about Parfumo, and they must not erase a link we have.
+    if raw.parfumo_url:
+        values["parfumo_url"] = raw.parfumo_url
     known_id = session.scalar(
         select(SourceMapping.fragrance_id).where(
             SourceMapping.source == source, SourceMapping.external_id == raw.external_id
@@ -41,8 +41,8 @@ def _import_one(session: Session, source: str, raw: RawFragrance) -> None:
         fragrance.brand_id = brand_id
         fragrance.name = raw.name
         fragrance.concentration = raw.concentration
-        fragrance.gender = raw.gender
-        fragrance.release_year = raw.release_year
+        for column, value in values.items():
+            setattr(fragrance, column, value)
         session.flush()
         fragrance_id = known_id
     else:

@@ -60,12 +60,24 @@ class OfferOut(BaseModel):
     currency: str
     in_stock: bool
     last_checked_at: datetime
-    is_stale: bool
 
 
 class FragranceDetail(FragranceSummary):
     notes: list[PositionedNoteOut]
     offers: list[OfferOut]
+    parfumo_url: str | None
+
+
+class PricePoint(BaseModel):
+    """The lowest total from this moment until the next point."""
+
+    at: datetime
+    total_cents: int | None  # None when no store had it in stock
+
+
+class PriceHistoryOut(BaseModel):
+    currency: str
+    points: list[PricePoint]
 
 
 class Page[T](BaseModel):

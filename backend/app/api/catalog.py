@@ -1,12 +1,21 @@
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 
 from app.db import SessionDep
-from app.models import Gender
-from app.schemas.catalog import BrandOut, FragranceDetail, FragranceSummary, NoteOut, Page
+from app.models import Gender, VariantKind
+from app.schemas.catalog import (
+    BrandOut,
+    FragranceDetail,
+    FragranceSummary,
+    NoteOut,
+    Page,
+    PriceHistoryOut,
+)
 from app.services import catalog
 from app.services.catalog import FragranceSort
+from app.services.price_history import get_price_history
 
 router = APIRouter(prefix="/api/v1", tags=["catalog"])
 
@@ -37,6 +46,17 @@ def get_fragrance(slug: str, session: SessionDep) -> FragranceDetail:
     if fragrance is None:
         raise HTTPException(status_code=404, detail="Fragrance not found")
     return fragrance
+
+
+@router.get("/fragrances/{slug}/price-history", operation_id="getPriceHistory")
+def price_history(
+    slug: str,
+    session: SessionDep,
+    size_ml: Annotated[Decimal, Query(gt=0, lt=100_000)],
+    kind: VariantKind = VariantKind.BOTTLE,
+    days: Annotated[int, Query(ge=1, le=365)] = 90,
+) -> PriceHistoryOut:
+    return get_price_history(session, slug, size_ml, kind, days)
 
 
 @router.get("/brands", operation_id="listBrands")

@@ -78,6 +78,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fragrances/{slug}/price-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Price History */
+        get: operations["getPriceHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/brands": {
         parameters: {
             query?: never;
@@ -160,6 +177,8 @@ export interface components {
             notes: components["schemas"]["PositionedNoteOut"][];
             /** Offers */
             offers: components["schemas"]["OfferOut"][];
+            /** Parfumo Url */
+            parfumo_url: string | null;
         };
         /**
          * FragranceSort
@@ -237,8 +256,6 @@ export interface components {
              * Format: date-time
              */
             last_checked_at: string;
-            /** Is Stale */
-            is_stale: boolean;
         };
         /** Page[FragranceSummary] */
         Page_FragranceSummary_: {
@@ -258,6 +275,26 @@ export interface components {
             /** Slug */
             slug: string;
             position: components["schemas"]["NotePosition"];
+        };
+        /** PriceHistoryOut */
+        PriceHistoryOut: {
+            /** Currency */
+            currency: string;
+            /** Points */
+            points: components["schemas"]["PricePoint"][];
+        };
+        /**
+         * PricePoint
+         * @description The lowest total from this moment until the next point.
+         */
+        PricePoint: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Total Cents */
+            total_cents: number | null;
         };
         /** Readiness */
         Readiness: {
@@ -421,6 +458,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getPriceHistory: {
+        parameters: {
+            query: {
+                size_ml: number | string;
+                kind?: components["schemas"]["VariantKind"];
+                days?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceHistoryOut"];
+                };
             };
             /** @description Validation Error */
             422: {

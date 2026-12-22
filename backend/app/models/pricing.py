@@ -68,13 +68,14 @@ class Listing(CreatedAt, Base):
 
 
 class PriceHistory(Base):
-    """Append-only log. Add a row only when a listing's price or stock changes."""
+    """Append-only log. Add a row only when a listing's price, shipping or stock changes."""
 
     __tablename__ = "price_history"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     listing_id: Mapped[int] = mapped_column(ForeignKey("listings.id", ondelete="CASCADE"))
     price_cents: Mapped[int]
+    shipping_cents: Mapped[int | None]
     in_stock: Mapped[bool]
     observed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
@@ -83,6 +84,7 @@ class PriceHistory(Base):
     __table_args__ = (
         Index(None, "listing_id", "observed_at"),
         CheckConstraint("price_cents > 0", name="price_positive"),
+        CheckConstraint("shipping_cents >= 0", name="shipping_not_negative"),
     )
 
 

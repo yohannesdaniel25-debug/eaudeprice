@@ -243,6 +243,87 @@
         }
       }
     },
+    "/api/v1/fragrances/{slug}/price-history": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Price History",
+        "operationId": "getPriceHistory",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "size_ml",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMaximum": 100000.0,
+                  "exclusiveMinimum": 0.0
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "title": "Size Ml"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/VariantKind",
+              "default": "bottle"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 90,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceHistoryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/brands": {
       "get": {
         "tags": [
@@ -414,6 +495,17 @@
             },
             "type": "array",
             "title": "Offers"
+          },
+          "parfumo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parfumo Url"
           }
         },
         "type": "object",
@@ -426,7 +518,8 @@
           "release_year",
           "best_price",
           "notes",
-          "offers"
+          "offers",
+          "parfumo_url"
         ],
         "title": "FragranceDetail"
       },
@@ -620,10 +713,6 @@
             "type": "string",
             "format": "date-time",
             "title": "Last Checked At"
-          },
-          "is_stale": {
-            "type": "boolean",
-            "title": "Is Stale"
           }
         },
         "type": "object",
@@ -639,8 +728,7 @@
           "price_per_ml_cents",
           "currency",
           "in_stock",
-          "last_checked_at",
-          "is_stale"
+          "last_checked_at"
         ],
         "title": "OfferOut"
       },
@@ -696,6 +784,54 @@
           "position"
         ],
         "title": "PositionedNoteOut"
+      },
+      "PriceHistoryOut": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PricePoint"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency",
+          "points"
+        ],
+        "title": "PriceHistoryOut"
+      },
+      "PricePoint": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "total_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "at",
+          "total_cents"
+        ],
+        "title": "PricePoint",
+        "description": "The lowest total from this moment until the next point."
       },
       "Readiness": {
         "properties": {

@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     database_url: str
     redis_url: str
     log_level: str = "INFO"
-    # A listing not checked for this long is labelled stale on the site.
+    # A listing not checked for this long is hidden until it is checked again.
     stale_after_hours: int = 48
 
     @property
