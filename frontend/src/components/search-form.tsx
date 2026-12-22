@@ -23,7 +23,7 @@ export function SearchForm({ defaultValue, large }: { defaultValue?: string; lar
       </label>
       <button
         type="submit"
-        className={`px-5 font-semibold ${large ? "bg-accent text-white" : "text-ink"}`}
+        className={`px-5 font-semibold ${large ? "bg-accent text-on-accent" : "text-ink"}`}
       >
         Search
       </button>

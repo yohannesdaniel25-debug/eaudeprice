@@ -27,11 +27,11 @@ export function bestOffer(offers: Offer[]): Offer | undefined {
   return offers.find((offer) => offer.in_stock && !offer.is_stale);
 }
 
-/** The size with the lowest price per ml, preferring full bottles. */
+/** The size with the lowest total, preferring full bottles. This matches the search page. */
 export function defaultGroup(groups: OfferGroup[]): OfferGroup | undefined {
   const priced = groups.filter((group) => bestOffer(group.offers));
   const bottles = priced.filter((group) => group.offers[0].kind === "bottle");
   const candidates = bottles.length > 0 ? bottles : priced;
-  const perMl = (group: OfferGroup) => bestOffer(group.offers)!.price_per_ml_cents;
-  return candidates.toSorted((a, b) => perMl(a) - perMl(b))[0] ?? groups[0];
+  const total = (group: OfferGroup) => bestOffer(group.offers)!.total_cents;
+  return candidates.toSorted((a, b) => total(a) - total(b))[0] ?? groups[0];
 }

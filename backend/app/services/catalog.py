@@ -154,7 +154,7 @@ def best_prices(session: Session, fragrance_ids: Sequence[int]) -> dict[int, Bes
 
     Asking once per fragrance would be the "N+1 queries" problem: 24 cards, 24 extra trips.
     DISTINCT ON keeps the first row of each fragrance, and the ORDER BY makes that the cheapest.
-    Testers and decants are left out, because they are not a fair comparison with a full bottle.
+    Testers and decants are left out, because they are not the same product as a full bottle.
     """
     if not fragrance_ids:
         return {}
@@ -164,9 +164,10 @@ def best_prices(session: Session, fragrance_ids: Sequence[int]) -> dict[int, Bes
             total_cents,
             Listing.currency,
             Variant.size_ml,
-            price_per_ml.label("per_ml"),
+            Retailer.name,
         )
         .join(Listing.variant)
+        .join(Listing.retailer)
         .where(
             Variant.fragrance_id.in_(fragrance_ids),
             Variant.kind == VariantKind.BOTTLE,
@@ -175,16 +176,17 @@ def best_prices(session: Session, fragrance_ids: Sequence[int]) -> dict[int, Bes
             Listing.currency == DEFAULT_CURRENCY,
         )
         .ext(distinct_on(Variant.fragrance_id))
-        .order_by(Variant.fragrance_id, price_per_ml, Listing.id)
+        # At equal prices, the lower price per ml is the bigger bottle.
+        .order_by(Variant.fragrance_id, total_cents, price_per_ml, Listing.id)
     )
     return {
         fragrance_id: BestPriceOut(
             total_cents=total,
-            price_per_ml_cents=round(float(per_ml), 2),
+            retailer=retailer,
             size_ml=float(size_ml),
             currency=currency,
         )
-        for fragrance_id, total, currency, size_ml, per_ml in session.execute(query)
+        for fragrance_id, total, currency, size_ml, retailer in session.execute(query)
     }
 
 

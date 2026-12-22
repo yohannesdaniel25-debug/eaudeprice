@@ -35,7 +35,7 @@ def test_best_price_only_counts_fresh_full_bottles_in_stock_in_usd(
     client: TestClient, session: Session
 ) -> None:
     aventus = add_fragrance(session, "Creed", "Aventus")
-    add_offer(session, aventus, price_cents=30000)
+    cheapest = add_offer(session, aventus, price_cents=30000)
     add_offer(session, aventus, price_cents=20000, kind=VariantKind.TESTER)
     add_offer(session, aventus, price_cents=10000, in_stock=False)
     add_offer(session, aventus, price_cents=5000, currency="EUR")
@@ -46,10 +46,23 @@ def test_best_price_only_counts_fresh_full_bottles_in_stock_in_usd(
 
     assert best == {
         "total_cents": 30000,
-        "price_per_ml_cents": 300.0,
+        "retailer": cheapest.retailer.name,
         "size_ml": 100.0,
         "currency": "USD",
     }
+
+
+def test_best_price_is_the_lowest_total_and_not_the_lowest_per_ml(
+    client: TestClient, session: Session
+) -> None:
+    fragrance = add_fragrance(session, "Dior", "Sauvage")
+    add_offer(session, fragrance, price_cents=12000, size_ml="100")  # 120 cents per ml
+    add_offer(session, fragrance, price_cents=9000, size_ml="60")  # 150 cents per ml
+    add_offer(session, fragrance, price_cents=8900, size_ml="60", shipping_cents=500)
+
+    item = client.get("/api/v1/fragrances").json()["items"][0]
+
+    assert (item["best_price"]["total_cents"], item["best_price"]["size_ml"]) == (9000, 60)
 
 
 def test_shipping_counts_towards_the_ranking(client: TestClient, session: Session) -> None:

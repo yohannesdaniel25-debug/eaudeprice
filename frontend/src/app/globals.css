@@ -5,17 +5,36 @@
  * Source: the project's style guide, "white with price table".
  */
 :root {
+  color-scheme: light;
   --bg: #f6f8fb;
   --surface: #ffffff;
   --ink: #11151c;
   --muted: #566070;
   --line: #d5dae2;
   --accent: #1f3fd6;
-  --accent-tint: #e6ebfc;
+  --on-accent: #ffffff;
+  --tint: #e6ebfc;
   --liquid: #dce3fa;
   --corner: 0px;
   --heading-width: 125%;
 }
+
+/* The theme script in layout.tsx sets data-theme on the html element. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f131a;
+  --surface: #181e28;
+  --ink: #edf1f7;
+  --muted: #a3aebd;
+  --line: #2c3542;
+  --accent: #8fa6ff;
+  --on-accent: #0f131a;
+  --tint: #1c2748;
+  --liquid: #2a3b78;
+}
+
+/* Makes classes such as dark:hidden follow the switch instead of the device setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Turns the values above into Tailwind classes such as bg-surface and text-muted. */
 @theme inline {
@@ -25,7 +44,8 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
-  --color-accent-tint: var(--accent-tint);
+  --color-on-accent: var(--on-accent);
+  --color-tint: var(--tint);
   --color-liquid: var(--liquid);
   --radius-control: var(--corner);
   --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;

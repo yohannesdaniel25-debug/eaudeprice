@@ -302,9 +302,9 @@
             "type": "integer",
             "title": "Total Cents"
           },
-          "price_per_ml_cents": {
-            "type": "number",
-            "title": "Price Per Ml Cents"
+          "retailer": {
+            "type": "string",
+            "title": "Retailer"
           },
           "size_ml": {
             "type": "number",
@@ -318,12 +318,12 @@
         "type": "object",
         "required": [
           "total_cents",
-          "price_per_ml_cents",
+          "retailer",
           "size_ml",
           "currency"
         ],
         "title": "BestPriceOut",
-        "description": "Cheapest full bottle per ml, in stock and checked recently. Includes shipping."
+        "description": "The lowest price to own a full bottle, in stock and checked recently.\n\nThis is the actual price with shipping, not the price per ml, so it is often a small size."
       },
       "BrandOut": {
         "properties": {

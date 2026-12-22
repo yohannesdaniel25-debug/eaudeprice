@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { SearchForm } from "@/components/search-form";
 import { type FragranceSummary, listFragrances } from "@/lib/api";
-import { describe, money } from "@/lib/format";
+import { money } from "@/lib/format";
 
 const PAGE_SIZE = 24;
 
@@ -11,7 +11,7 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
     <main>
       <h1 className="mt-12 mb-5 text-[clamp(28px,3.6vw,46px)] leading-[1.08] tracking-[-0.02em] text-balance">
-        Every bottle, priced per milliliter.
+        Every bottle at its cheapest price.
       </h1>
       {/* The heading above is static and shows at once. This part waits for the search text. */}
       <Suspense fallback={<SearchForm large />}>
@@ -43,7 +43,8 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     <>
       <SearchForm key={q} defaultValue={q} large />
       <p className="mt-8 mb-2 text-[15px] text-muted">
-        {total} {total === 1 ? "fragrance" : "fragrances"}. Prices include shipping.
+        {total} {total === 1 ? "fragrance" : "fragrances"}. Each shows its cheapest store, with shipping
+        included.
         {(q || brand || note) && (
           <>
             {" "}
@@ -58,11 +59,19 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           Nothing matches. Check the spelling, or try only the brand.
         </p>
       ) : (
-        <ul className="border-t-2 border-ink">
-          {items.map((fragrance) => (
-            <Row key={fragrance.slug} fragrance={fragrance} />
-          ))}
-        </ul>
+        <>
+          <div aria-hidden="true" className={`hidden h-11 text-[15px] font-semibold ${COLUMNS}`}>
+            <span>Fragrance</span>
+            <span>Size</span>
+            <span>Sold by</span>
+            <span className="text-right">Price</span>
+          </div>
+          <ul className="border-t-2 border-ink">
+            {items.map((fragrance) => (
+              <Row key={fragrance.slug} fragrance={fragrance} />
+            ))}
+          </ul>
+        </>
       )}
       {total > PAGE_SIZE && (
         <nav aria-label="Pages" className="flex justify-between py-6 font-semibold">
@@ -74,30 +83,36 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   );
 }
 
+const COLUMNS = "md:grid md:grid-cols-[46fr_16fr_20fr_18fr] md:items-center md:gap-3";
+
+/** Only what helps you choose. Notes and the other sizes are on the fragrance page. */
 function Row({ fragrance }: { fragrance: FragranceSummary }) {
   const best = fragrance.best_price;
   return (
     <li className="border-b border-line">
       <Link
         href={`/fragrance/${fragrance.slug}`}
-        className="flex min-h-20 items-center gap-4 py-3 hover:text-accent"
+        className={`flex min-h-22 items-center gap-4 py-3 hover:text-accent ${COLUMNS}`}
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-[19px] font-bold">{fragrance.name}</span>
-          <span className="block text-[15px] text-muted">{describe(fragrance)}</span>
+          <span className="block text-lg font-bold md:text-xl">{fragrance.name}</span>
+          <span className="block text-[15px] text-muted">{fragrance.brand.name}</span>
+          {best && (
+            <span className="block text-[15px] md:hidden">
+              {best.size_ml} ml at {best.retailer}
+            </span>
+          )}
         </span>
         {best ? (
-          <span className="text-right">
-            <span className="block text-2xl font-bold">
-              {money(best.price_per_ml_cents, best.currency)}
-              <span className="text-[13px] font-normal text-muted"> per ml</span>
+          <>
+            <span className="hidden text-[17px] md:block">{best.size_ml} ml</span>
+            <span className="hidden text-[17px] md:block">{best.retailer}</span>
+            <span className="text-right text-2xl font-bold md:text-[28px]">
+              {money(best.total_cents, best.currency)}
             </span>
-            <span className="block text-[13px] text-muted">
-              {money(best.total_cents, best.currency)} for {best.size_ml} ml
-            </span>
-          </span>
+          </>
         ) : (
-          <span className="text-[15px] text-muted">No price yet</span>
+          <span className="text-right text-[15px] text-muted md:col-span-3">No price yet</span>
         )}
       </Link>
     </li>

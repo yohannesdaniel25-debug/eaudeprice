@@ -26,10 +26,13 @@ class PositionedNoteOut(NoteOut):
 
 
 class BestPriceOut(BaseModel):
-    """Cheapest full bottle per ml, in stock and checked recently. Includes shipping."""
+    """The lowest price to own a full bottle, in stock and checked recently.
+
+    This is the actual price with shipping, not the price per ml, so it is often a small size.
+    """
 
     total_cents: int
-    price_per_ml_cents: float
+    retailer: str
     size_ml: float
     currency: str
 

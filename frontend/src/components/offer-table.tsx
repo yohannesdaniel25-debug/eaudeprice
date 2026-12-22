@@ -37,10 +37,8 @@ export function OfferTable({ offers, best, now }: Props) {
               </th>
               <td>{money(offer.price_cents, offer.currency)}</td>
               <td>{shippingLabel(offer)}</td>
-              <td className="font-bold">{money(offer.total_cents, offer.currency)}</td>
-              <td className="text-xl font-bold">
-                {money(offer.price_per_ml_cents, offer.currency)}
-              </td>
+              <td className="text-xl font-bold">{money(offer.total_cents, offer.currency)}</td>
+              <td>{money(offer.price_per_ml_cents, offer.currency)}</td>
               <td className="text-muted">{timeAgo(offer.last_checked_at, now)}</td>
               <td>
                 <StoreLink offer={offer} primary={offer === best} className="min-h-11 w-full">
@@ -62,14 +60,14 @@ export function OfferTable({ offers, best, now }: Props) {
             >
               <span className="flex-1">
                 <span className="block font-bold">{offer.retailer}</span>
-                <span className="block text-[13px] text-muted">{phoneTotal(offer)}</span>
+                <span className="block text-[13px] text-muted">{phoneDetails(offer)}</span>
                 <span className="block text-[13px] text-muted">
                   Checked {timeAgo(offer.last_checked_at, now)}
                 </span>
                 <Warning offer={offer} />
               </span>
               <span className="text-xl font-bold">
-                {money(offer.price_per_ml_cents, offer.currency)}
+                {money(offer.total_cents, offer.currency)}
               </span>
             </a>
           </li>
@@ -80,7 +78,7 @@ export function OfferTable({ offers, best, now }: Props) {
 }
 
 function rowColor(offer: Offer, best: Offer | undefined): string {
-  if (offer === best) return "bg-accent-tint";
+  if (offer === best) return "bg-tint";
   return offer.in_stock && !offer.is_stale ? "" : "text-muted";
 }
 
@@ -89,8 +87,8 @@ function Warning({ offer }: { offer: Offer }) {
   return text && <span className="block text-[13px] font-normal">{text}</span>;
 }
 
-function phoneTotal(offer: Offer): string {
-  const total = money(offer.total_cents, offer.currency);
-  if (offer.shipping_cents === null) return `${total}, shipping not known`;
-  return `${total} with ${offer.shipping_cents === 0 ? "free " : ""}shipping`;
+function phoneDetails(offer: Offer): string {
+  const perMl = `${money(offer.price_per_ml_cents, offer.currency)} per ml`;
+  if (offer.shipping_cents === null) return `${perMl}, shipping not known`;
+  return `${perMl}, with ${offer.shipping_cents === 0 ? "free " : ""}shipping`;
 }

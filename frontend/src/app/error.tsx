@@ -9,7 +9,7 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
       <button
         type="button"
         onClick={retry}
-        className="min-h-12 rounded-control bg-accent px-6 font-semibold text-white"
+        className="min-h-12 rounded-control bg-accent px-6 font-semibold text-on-accent"
       >
         Try again
       </button>

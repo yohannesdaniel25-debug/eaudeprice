@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { name, brand } = found.fragrance;
   return {
     title: `${name} by ${brand.name}`,
-    description: `Compare prices per ml for ${name} by ${brand.name}, with shipping included.`,
+    description: `Compare prices for ${name} by ${brand.name}, with shipping included.`,
   };
 }
 
@@ -59,7 +59,7 @@ async function Fragrance({ params, searchParams }: Props) {
                   href={`/fragrance/${slug}?size=${key}`}
                   scroll={false}
                   aria-current={key === selected.key ? "true" : undefined}
-                  className="flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-[15px] aria-[current]:border-ink aria-[current]:bg-ink aria-[current]:text-white"
+                  className="flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-[15px] aria-[current]:border-ink aria-[current]:bg-ink aria-[current]:text-bg"
                 >
                   {sizeLabel(offers[0])}
                 </Link>
@@ -71,14 +71,15 @@ async function Fragrance({ params, searchParams }: Props) {
               <>
                 <p>
                   <span className="block text-[clamp(56px,7vw,88px)] leading-[0.95] font-bold tracking-[-0.04em]">
-                    {money(best.price_per_ml_cents, best.currency)}
+                    {money(best.total_cents, best.currency)}
                   </span>
-                  <span className="mt-2 block text-muted">per ml, cheapest today</span>
+                  <span className="mt-2 block text-muted">
+                    {sizeLabel(best)}, {money(best.price_per_ml_cents, best.currency)} per ml
+                  </span>
                 </p>
                 <div className="flex flex-col items-start gap-3">
                   <p className="max-w-[34ch] text-[17px]">
-                    {money(best.total_cents, best.currency)} for {sizeLabel(best).toLowerCase()} at{" "}
-                    {best.retailer}
+                    Cheapest today at {best.retailer}
                     {best.shipping_cents === null ? ". Shipping is not known." : ", with shipping."}
                   </p>
                   {/* On phones the button stays in reach at the bottom of the screen. */}
@@ -100,7 +101,7 @@ async function Fragrance({ params, searchParams }: Props) {
         <section className="mb-12">
           <h2 className="mb-2 text-2xl">
             {selected.offers.length} {selected.offers.length === 1 ? "store" : "stores"}, cheapest
-            per ml first
+            first
           </h2>
           <OfferTable offers={selected.offers} best={best} now={loadedAt} />
           <p className="mt-3 text-sm text-muted">
