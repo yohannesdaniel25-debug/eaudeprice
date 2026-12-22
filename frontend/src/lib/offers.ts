@@ -1,0 +1,37 @@
+import type { Offer } from "./api";
+
+export type OfferGroup = { key: string; offers: Offer[] };
+
+/**
+ * Splits offers by size and kind, because a tester is not a fair comparison with a full
+ * bottle. The API already sorted the offers, and each group keeps that order.
+ */
+export function groupOffers(offers: Offer[]): OfferGroup[] {
+  const groups = new Map<string, Offer[]>();
+  for (const offer of offers) {
+    const key = `${offer.kind}-${offer.size_ml}`;
+    groups.set(key, [...(groups.get(key) ?? []), offer]);
+  }
+  return [...groups]
+    .map(([key, items]) => ({ key, offers: items }))
+    .sort(
+      (a, b) =>
+        Number(b.offers[0].kind === "bottle") - Number(a.offers[0].kind === "bottle") ||
+        a.offers[0].kind.localeCompare(b.offers[0].kind) ||
+        a.offers[0].size_ml - b.offers[0].size_ml,
+    );
+}
+
+/** The offer worth headlining. An old or sold out price must never be the headline. */
+export function bestOffer(offers: Offer[]): Offer | undefined {
+  return offers.find((offer) => offer.in_stock && !offer.is_stale);
+}
+
+/** The size with the lowest price per ml, preferring full bottles. */
+export function defaultGroup(groups: OfferGroup[]): OfferGroup | undefined {
+  const priced = groups.filter((group) => bestOffer(group.offers));
+  const bottles = priced.filter((group) => group.offers[0].kind === "bottle");
+  const candidates = bottles.length > 0 ? bottles : priced;
+  const perMl = (group: OfferGroup) => bestOffer(group.offers)!.price_per_ml_cents;
+  return candidates.toSorted((a, b) => perMl(a) - perMl(b))[0] ?? groups[0];
+}

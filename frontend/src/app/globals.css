@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/*
+ * The whole look of the site is set here. Change a value and every page follows.
+ * Source: the project's style guide, "white with price table".
+ */
+:root {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --ink: #11151c;
+  --muted: #566070;
+  --line: #d5dae2;
+  --accent: #1f3fd6;
+  --accent-tint: #e6ebfc;
+  --liquid: #dce3fa;
+  --corner: 0px;
+  --heading-width: 125%;
+}
+
+/* Turns the values above into Tailwind classes such as bg-surface and text-muted. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-tint: var(--accent-tint);
+  --color-liquid: var(--liquid);
+  --radius-control: var(--corner);
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --breakpoint-md: 45rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+.wide {
+  font-stretch: var(--heading-width);
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

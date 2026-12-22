@@ -1,0 +1,72 @@
+"""The shapes the API returns. The frontend generates its TypeScript types from these."""
+
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict
+
+from app.models import Concentration, Gender, NotePosition, VariantKind
+
+
+class FromModel(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BrandOut(FromModel):
+    name: str
+    slug: str
+
+
+class NoteOut(FromModel):
+    name: str
+    slug: str
+
+
+class PositionedNoteOut(NoteOut):
+    position: NotePosition
+
+
+class BestPriceOut(BaseModel):
+    """Cheapest full bottle per ml, in stock and checked recently. Includes shipping."""
+
+    total_cents: int
+    price_per_ml_cents: float
+    size_ml: float
+    currency: str
+
+
+class FragranceSummary(BaseModel):
+    slug: str
+    name: str
+    brand: BrandOut
+    concentration: Concentration
+    gender: Gender | None
+    release_year: int | None
+    best_price: BestPriceOut | None
+
+
+class OfferOut(BaseModel):
+    listing_id: int
+    retailer: str
+    url: str
+    size_ml: float
+    kind: VariantKind
+    price_cents: int
+    shipping_cents: int | None  # None when the store's shipping cost is unknown
+    total_cents: int
+    price_per_ml_cents: float  # total_cents divided by size_ml
+    currency: str
+    in_stock: bool
+    last_checked_at: datetime
+    is_stale: bool
+
+
+class FragranceDetail(FragranceSummary):
+    notes: list[PositionedNoteOut]
+    offers: list[OfferOut]
+
+
+class Page[T](BaseModel):
+    items: list[T]
+    total: int
+    limit: int
+    offset: int

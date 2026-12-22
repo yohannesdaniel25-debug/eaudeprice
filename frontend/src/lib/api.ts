@@ -1,0 +1,46 @@
+/** All calls to the Python API go through this file, and they only run on the server. */
+import { cacheLife } from "next/cache";
+import createClient from "openapi-fetch";
+
+import type { components, operations, paths } from "./api-types";
+
+export type FragranceDetail = components["schemas"]["FragranceDetail"];
+export type FragranceSummary = components["schemas"]["FragranceSummary"];
+export type Offer = components["schemas"]["OfferOut"];
+export type ListQuery = NonNullable<operations["listFragrances"]["parameters"]["query"]>;
+
+const api = createClient<paths>({
+  baseUrl: process.env.API_URL ?? "http://localhost:8000",
+});
+
+const TIMEOUT_MS = 5000;
+
+/** Pages may be up to 10 minutes old. Prices change every few hours, so that is fine. */
+const CATALOG_CACHE = { stale: 300, revalidate: 600, expire: 3600 };
+
+export async function listFragrances(query: ListQuery) {
+  "use cache";
+  cacheLife(CATALOG_CACHE);
+
+  const { data, response } = await api.GET("/api/v1/fragrances", {
+    params: { query },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!data) throw new Error(`Listing fragrances failed with status ${response.status}`);
+  return data;
+}
+
+/** Returns null when there is no such fragrance. Any other failure throws and is not cached. */
+export async function getFragrance(slug: string) {
+  "use cache";
+  cacheLife(CATALOG_CACHE);
+
+  const { data, response } = await api.GET("/api/v1/fragrances/{slug}", {
+    params: { path: { slug } },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (response.status === 404) return null;
+  if (!data) throw new Error(`Loading ${slug} failed with status ${response.status}`);
+  // The page needs a fixed "now" to turn a check time into "2 hours ago".
+  return { fragrance: data, loadedAt: Date.now() };
+}

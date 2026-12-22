@@ -1,0 +1,45 @@
+[project]
+name = "eaudeprice-backend"
+version = "0.1.0"
+description = "EauDePrice API and background workers"
+requires-python = ">=3.13"
+dependencies = [
+    "alembic>=1.20",
+    "celery[redis]>=5.7",
+    "fastapi>=0.168",
+    "psycopg[binary]>=3.3",
+    "pydantic-settings>=2.16",
+    "redis>=5",
+    "sqlalchemy>=2.1",
+    "uvicorn[standard]>=0.58",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.29", "mypy>=2.5", "pytest>=9.2", "ruff>=0.17"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+# S = common security mistakes, B = likely bugs, I = import order, UP = modern syntax
+select = ["E", "F", "I", "UP", "B", "S", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]  # pytest uses plain asserts
+
+[tool.mypy]
+strict = true
+packages = ["app"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["celery.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

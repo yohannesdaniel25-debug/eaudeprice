@@ -1,0 +1,96 @@
+# Local development only. Start everything with: docker compose up --build
+# Every port is bound to 127.0.0.1, so nobody else on your network can reach it.
+
+x-backend: &backend
+  build:
+    context: ./backend
+    target: dev
+  volumes:
+    - ./backend:/app
+  environment: &backend-env
+    ENVIRONMENT: local
+    DATABASE_URL: postgresql+psycopg://eaudeprice:eaudeprice@db:5432/eaudeprice
+    REDIS_URL: redis://redis:6379/0
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: eaudeprice
+      POSTGRES_PASSWORD: eaudeprice
+      POSTGRES_DB: eaudeprice
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h makes this wait for the real server, not the temporary one used on first start.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "eaudeprice"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+
+  # Runs once at each start: creates or updates the tables, adds sample data, then exits.
+  setup:
+    <<: *backend
+    command: sh -c "alembic upgrade head && python -m app.seed --demo-prices"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --no-access-log
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on: &after-setup
+      setup:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      retries: 30
+
+  # Celery does not reload on its own. After changing a job: docker compose restart worker
+  worker:
+    <<: *backend
+    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2
+    depends_on: *after-setup
+
+  scheduler:
+    <<: *backend
+    command: celery -A app.worker.celery_app beat --loglevel=info --schedule=/tmp/celerybeat-schedule
+    depends_on: *after-setup
+
+  web:
+    build:
+      context: ./frontend
+      target: dev
+    environment:
+      API_URL: http://api:8000
+      SAMPLE_DATA: "true"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./frontend:/app
+      # Keep the container's own packages and build output, separate from your computer's.
+      - web-modules:/app/node_modules
+      - web-build:/app/.next
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  web-modules:
+  web-build:
