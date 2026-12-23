@@ -25,18 +25,16 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const params = await searchParams;
   const q = first(params.q)?.trim().slice(0, 100) || undefined;
   const brand = first(params.brand);
-  const note = first(params.note);
   const page = Math.min(Math.max(1, Number.parseInt(first(params.page) ?? "1", 10) || 1), 1000);
 
   const { items, total } = await listFragrances({
     q,
     brand,
-    note,
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
   });
   const pageLink = (target: number) => ({
-    query: { ...(q && { q }), ...(brand && { brand }), ...(note && { note }), page: target },
+    query: { ...(q && { q }), ...(brand && { brand }), page: target },
   });
 
   return (
@@ -45,7 +43,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       <p className="mt-8 mb-2 text-[15px] text-muted">
         {total} {total === 1 ? "fragrance" : "fragrances"}. Each shows its cheapest store, with shipping
         included.
-        {(q || brand || note) && (
+        {(q || brand) && (
           <>
             {" "}
             <Link href="/" className="text-ink underline">
@@ -85,7 +83,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
 const COLUMNS = "md:grid md:grid-cols-[46fr_16fr_20fr_18fr] md:items-center md:gap-3";
 
-/** Only what helps you choose. Notes and the other sizes are on the fragrance page. */
+/** Only what helps you choose. The other sizes are on the fragrance page. */
 function Row({ fragrance }: { fragrance: FragranceSummary }) {
   const best = fragrance.best_price;
   return (

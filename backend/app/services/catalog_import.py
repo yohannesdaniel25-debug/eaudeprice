@@ -1,10 +1,10 @@
 """Copies fragrances from any CatalogSource into the database."""
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.models import Brand, Fragrance, FragranceNote, Note, SourceMapping, Variant
+from app.models import Brand, Fragrance, SourceMapping, Variant
 from app.services.slugs import slugify
 from app.sources.base import CatalogSource, RawFragrance
 
@@ -66,7 +66,6 @@ def _import_one(session: Session, source: str, raw: RawFragrance) -> None:
             .on_conflict_do_nothing()
         )
 
-    _replace_notes(session, fragrance_id, raw)
     if raw.variants:
         session.execute(
             insert(Variant)
@@ -89,33 +88,3 @@ def _upsert_brand(session: Session, raw: RawFragrance) -> int:
         session.flush()
         brand_id = brand.id
     return brand_id
-
-
-def _replace_notes(session: Session, fragrance_id: int, raw: RawFragrance) -> None:
-    session.execute(delete(FragranceNote).where(FragranceNote.fragrance_id == fragrance_id))
-    # A set, because a source may list the same note twice in one position.
-    links = {
-        (_get_note_id(session, name), position)
-        for position, names in raw.notes.items()
-        for name in names
-    }
-    if links:
-        session.execute(
-            insert(FragranceNote).values(
-                [
-                    {"fragrance_id": fragrance_id, "note_id": note_id, "position": position}
-                    for note_id, position in links
-                ]
-            )
-        )
-
-
-def _get_note_id(session: Session, name: str) -> int:
-    slug = slugify(name)
-    note_id = session.scalar(select(Note.id).where(Note.slug == slug))
-    if note_id is None:
-        note = Note(name=name, slug=slug)
-        session.add(note)
-        session.flush()
-        note_id = note.id
-    return note_id

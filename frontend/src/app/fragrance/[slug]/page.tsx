@@ -8,7 +8,6 @@ import { OfferTable } from "@/components/offer-table";
 import { PriceChart } from "@/components/price-chart";
 import { StoreLink } from "@/components/store-link";
 import {
-  type FragranceDetail,
   getFragrance,
   getPriceHistory,
   HISTORY_DAYS,
@@ -121,55 +120,29 @@ async function Fragrance({ params, searchParams }: Props) {
             <History slug={slug} offer={selected.offers[0]} now={loadedAt} />
           </Suspense>
         )}
-        <Notes fragrance={fragrance} />
+        {fragrance.parfumo_url && <Notes name={fragrance.name} url={fragrance.parfumo_url} />}
       </div>
     </>
   );
 }
 
-const POSITIONS = [
-  ["top", "Top"],
-  ["heart", "Heart"],
-  ["base", "Base"],
-] as const;
-
-function Notes({ fragrance }: { fragrance: FragranceDetail }) {
-  const { name, notes, parfumo_url } = fragrance;
-  if (notes.length === 0 && !parfumo_url) return null;
+/** The notes stay on Parfumo, because we have no permission to copy them. */
+function Notes({ name, url }: { name: string; url: string }) {
   return (
-    <section className="flex-[1_1_300px]">
-      <h2 className="mb-3 text-xl">Notes</h2>
-      <dl className="border-b border-line">
-        {POSITIONS.map(([position, label]) => {
-          const matching = notes.filter((note) => note.position === position);
-          if (matching.length === 0) return null;
-          return (
-            <div key={position} className="flex gap-4 border-t border-line py-3">
-              <dt className="w-16 text-muted">{label}</dt>
-              <dd className="flex flex-wrap gap-x-4">
-                {matching.map((note) => (
-                  <Link
-                    key={note.slug}
-                    href={{ pathname: "/", query: { note: note.slug } }}
-                    className="underline decoration-line underline-offset-4 hover:text-accent"
-                  >
-                    {note.name}
-                  </Link>
-                ))}
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
-      {parfumo_url && (
-        <a
-          href={parfumo_url}
-          rel="noopener"
-          className="inline-block py-3 text-[15px] font-semibold text-accent underline"
-        >
-          See {name} on Parfumo
-        </a>
-      )}
+    <section className="flex-[1_1_300px] max-md:-order-1 max-md:basis-full">
+      <div className="max-md:hidden">
+        <h2 className="mb-3 text-xl">Notes</h2>
+        <p className="mb-5">The top, heart and base notes are listed on Parfumo.</p>
+      </div>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener"
+        className="inline-flex min-h-11 items-center font-semibold max-md:text-accent max-md:underline md:rounded-control md:border md:border-muted md:bg-surface md:px-6"
+      >
+        See {name} on Parfumo
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
     </section>
   );
 }

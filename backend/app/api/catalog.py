@@ -9,7 +9,6 @@ from app.schemas.catalog import (
     BrandOut,
     FragranceDetail,
     FragranceSummary,
-    NoteOut,
     Page,
     PriceHistoryOut,
 )
@@ -25,14 +24,13 @@ def list_fragrances(
     session: SessionDep,
     q: Annotated[str | None, Query(max_length=100, description="Words in name or brand")] = None,
     brand: Annotated[str | None, Query(max_length=200, description="Brand slug")] = None,
-    note: Annotated[str | None, Query(max_length=100, description="Note slug")] = None,
     gender: Gender | None = None,
     sort: FragranceSort = FragranceSort.NAME,
     limit: Annotated[int, Query(ge=1, le=100)] = 24,
     offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
 ) -> Page[FragranceSummary]:
     return catalog.list_fragrances(
-        session, q=q, brand=brand, note=note, gender=gender, sort=sort, limit=limit, offset=offset
+        session, q=q, brand=brand, gender=gender, sort=sort, limit=limit, offset=offset
     )
 
 
@@ -62,8 +60,3 @@ def price_history(
 @router.get("/brands", operation_id="listBrands")
 def list_brands(session: SessionDep) -> list[BrandOut]:
     return [BrandOut.model_validate(b) for b in catalog.list_brands(session)]
-
-
-@router.get("/notes", operation_id="listNotes")
-def list_notes(session: SessionDep) -> list[NoteOut]:
-    return [NoteOut.model_validate(n) for n in catalog.list_notes(session)]

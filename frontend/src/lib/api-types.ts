@@ -112,23 +112,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/notes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Notes */
-        get: operations["listNotes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -173,8 +156,6 @@ export interface components {
             /** Release Year */
             release_year: number | null;
             best_price: components["schemas"]["BestPriceOut"] | null;
-            /** Notes */
-            notes: components["schemas"]["PositionedNoteOut"][];
             /** Offers */
             offers: components["schemas"]["OfferOut"][];
             /** Parfumo Url */
@@ -216,18 +197,6 @@ export interface components {
              */
             status: "ok" | "unavailable";
         };
-        /** NoteOut */
-        NoteOut: {
-            /** Name */
-            name: string;
-            /** Slug */
-            slug: string;
-        };
-        /**
-         * NotePosition
-         * @enum {string}
-         */
-        NotePosition: "top" | "heart" | "base";
         /** OfferOut */
         OfferOut: {
             /** Listing Id */
@@ -267,14 +236,6 @@ export interface components {
             limit: number;
             /** Offset */
             offset: number;
-        };
-        /** PositionedNoteOut */
-        PositionedNoteOut: {
-            /** Name */
-            name: string;
-            /** Slug */
-            slug: string;
-            position: components["schemas"]["NotePosition"];
         };
         /** PriceHistoryOut */
         PriceHistoryOut: {
@@ -399,8 +360,6 @@ export interface operations {
                 q?: string | null;
                 /** @description Brand slug */
                 brand?: string | null;
-                /** @description Note slug */
-                note?: string | null;
                 gender?: components["schemas"]["Gender"] | null;
                 sort?: components["schemas"]["FragranceSort"];
                 limit?: number;
@@ -521,26 +480,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrandOut"][];
-                };
-            };
-        };
-    };
-    listNotes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NoteOut"][];
                 };
             };
         };

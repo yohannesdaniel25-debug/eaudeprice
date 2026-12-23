@@ -106,25 +106,6 @@
             "description": "Brand slug"
           },
           {
-            "name": "note",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 100
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Note slug",
-              "title": "Note"
-            },
-            "description": "Note slug"
-          },
-          {
             "name": "gender",
             "in": "query",
             "required": false,
@@ -348,31 +329,6 @@
           }
         }
       }
-    },
-    "/api/v1/notes": {
-      "get": {
-        "tags": [
-          "catalog"
-        ],
-        "summary": "List Notes",
-        "operationId": "listNotes",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/NoteOut"
-                  },
-                  "type": "array",
-                  "title": "Response Listnotes"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -482,13 +438,6 @@
               }
             ]
           },
-          "notes": {
-            "items": {
-              "$ref": "#/components/schemas/PositionedNoteOut"
-            },
-            "type": "array",
-            "title": "Notes"
-          },
           "offers": {
             "items": {
               "$ref": "#/components/schemas/OfferOut"
@@ -517,7 +466,6 @@
           "gender",
           "release_year",
           "best_price",
-          "notes",
           "offers",
           "parfumo_url"
         ],
@@ -630,33 +578,6 @@
         ],
         "title": "Health"
       },
-      "NoteOut": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "slug": {
-            "type": "string",
-            "title": "Slug"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "slug"
-        ],
-        "title": "NoteOut"
-      },
-      "NotePosition": {
-        "type": "string",
-        "enum": [
-          "top",
-          "heart",
-          "base"
-        ],
-        "title": "NotePosition"
-      },
       "OfferOut": {
         "properties": {
           "listing_id": {
@@ -762,28 +683,6 @@
           "offset"
         ],
         "title": "Page[FragranceSummary]"
-      },
-      "PositionedNoteOut": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "slug": {
-            "type": "string",
-            "title": "Slug"
-          },
-          "position": {
-            "$ref": "#/components/schemas/NotePosition"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "slug",
-          "position"
-        ],
-        "title": "PositionedNoteOut"
       },
       "PriceHistoryOut": {
         "properties": {

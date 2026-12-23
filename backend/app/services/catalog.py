@@ -6,17 +6,14 @@ from enum import StrEnum
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
-from sqlalchemy.orm import Session, contains_eager, selectinload
+from sqlalchemy.orm import Session, contains_eager
 
 from app.config import get_settings
 from app.models import (
     Brand,
     Fragrance,
-    FragranceNote,
     Gender,
     Listing,
-    Note,
-    NotePosition,
     Retailer,
     Variant,
     VariantKind,
@@ -28,14 +25,11 @@ from app.schemas.catalog import (
     FragranceSummary,
     OfferOut,
     Page,
-    PositionedNoteOut,
 )
 
 # Prices in different currencies cannot be ranked against each other without exchange
 # rates, so every comparison stays inside one currency for now.
 DEFAULT_CURRENCY = "USD"
-
-NOTE_ORDER = {NotePosition.TOP: 0, NotePosition.HEART: 1, NotePosition.BASE: 2}
 
 # What the buyer pays. Unknown shipping counts as 0 here, and the site says it is unknown.
 total_cents = Listing.current_price_cents + func.coalesce(Listing.shipping_cents, 0)
@@ -52,7 +46,6 @@ def list_fragrances(
     *,
     q: str | None = None,
     brand: str | None = None,
-    note: str | None = None,
     gender: Gender | None = None,
     sort: FragranceSort = FragranceSort.NAME,
     limit: int = 24,
@@ -70,8 +63,6 @@ def list_fragrances(
         )
     if brand:
         query = query.where(Brand.slug == brand)
-    if note:
-        query = query.where(Fragrance.notes.any(FragranceNote.note.has(Note.slug == note)))
     if gender:
         query = query.where(Fragrance.gender == gender)
 
@@ -99,22 +90,14 @@ def get_fragrance(session: Session, slug: str) -> FragranceDetail | None:
         select(Fragrance)
         .join(Fragrance.brand)
         .where(Fragrance.slug == slug)
-        .options(
-            contains_eager(Fragrance.brand),
-            selectinload(Fragrance.notes).joinedload(FragranceNote.note),
-        )
+        .options(contains_eager(Fragrance.brand))
     )
     if fragrance is None:
         return None
 
-    notes = sorted(fragrance.notes, key=lambda n: (NOTE_ORDER[n.position], n.note.name))
     summary = to_summary(fragrance, best_prices(session, [fragrance.id]).get(fragrance.id))
     return FragranceDetail(
         **summary.model_dump(),
-        notes=[
-            PositionedNoteOut(name=n.note.name, slug=n.note.slug, position=n.position)
-            for n in notes
-        ],
         offers=list_offers(session, fragrance.id),
         parfumo_url=fragrance.parfumo_url,
     )
@@ -203,10 +186,6 @@ def stale_cutoff() -> datetime:
 
 def list_brands(session: Session) -> Sequence[Brand]:
     return session.scalars(select(Brand).order_by(Brand.name)).all()
-
-
-def list_notes(session: Session) -> Sequence[Note]:
-    return session.scalars(select(Note).order_by(Note.name)).all()
 
 
 def to_summary(fragrance: Fragrance, best_price: BestPriceOut | None) -> FragranceSummary:

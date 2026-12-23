@@ -20,8 +20,8 @@ Each section covers one choice: what it is, why it was made, what it costs, and 
 
 ```
 brands -< fragrances -< variants -< listings -< price_history
-              |                        |
-       fragrance_notes >- notes     retailers
+                                       |
+                                    retailers
 ```
 
 `-<` means "one to many". Dior Sauvage EDT is one **fragrance**. The 100 ml bottle and the 100 ml tester are two **variants**. Each shop selling one of them has a **listing**, with the current price. Each past price is a row in **price_history**, with its shipping cost.
@@ -35,6 +35,7 @@ brands -< fragrances -< variants -< listings -< price_history
 - **Money is stored as whole cents.** Computers store decimals in binary, where 0.1 has no exact value, so `0.1 + 0.2` gives `0.30000000000000004`. Integers are exact.
 - **The database refuses bad data.** Rules such as "a price is above zero" and "a link starts with http" are constraints in Postgres, not only checks in Python. A bug in any program still cannot save a broken row. The link rule is also a security rule: it stops a poisoned feed from planting a `javascript:` link.
 - **`price_history` only grows.** Rows are added when a price or the stock changes, and never edited.
+- **Scent notes are not stored.** Each fragrance links to its page on Parfumo instead, because Parfumo gives no permission to copy its data. Being able to read a page does not mean you may republish it.
 - **The price graph is worked out from `price_history`.** The rows record *changes*, not one price per day. To draw the lowest price, the server walks through the changes of all stores in time order, remembers each store's latest total, and writes a point whenever the lowest one moves. If nobody has stock, the line has a gap. The code is in `services/price_history.py`.
 - **`listings` repeats the latest price on purpose.** It could be looked up in the history, but nearly every page needs it. Storing it twice trades a little duplication for much faster reads. This is called *denormalization*.
 

@@ -10,7 +10,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Protocol
 
-from app.models import Concentration, Gender, NotePosition, VariantKind
+from app.models import Concentration, Gender, VariantKind
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,7 +23,6 @@ class RawFragrance:
     gender: Gender | None = None
     release_year: int | None = None
     parfumo_url: str | None = None
-    notes: dict[NotePosition, list[str]] = field(default_factory=dict)
     variants: list[tuple[Decimal, VariantKind]] = field(default_factory=list)
 
 

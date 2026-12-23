@@ -11,7 +11,6 @@ from app.models import (
     Concentration,
     Fragrance,
     Listing,
-    NotePosition,
     PriceHistory,
     SourceMapping,
     VariantKind,
@@ -27,7 +26,6 @@ SAUVAGE = RawFragrance(
     brand="Dior",
     name="Sauvage",
     concentration=Concentration.EDT,
-    notes={NotePosition.TOP: ["Bergamot"], NotePosition.BASE: ["Cedar", "Cedar"]},
     variants=[(Decimal("100"), VariantKind.BOTTLE)],
 )
 
@@ -64,15 +62,12 @@ def test_second_import_updates_facts_but_keeps_the_link(
     client: TestClient, session: Session
 ) -> None:
     import_catalog(session, FakeSource("a", SAUVAGE))
-    changed = replace(
-        SAUVAGE, name="Sauvage New", release_year=2015, notes={NotePosition.TOP: ["Pepper"]}
-    )
+    changed = replace(SAUVAGE, name="Sauvage New", release_year=2015)
     import_catalog(session, FakeSource("a", changed))
 
     body = client.get("/api/v1/fragrances/dior-sauvage-edt").json()
     assert body["name"] == "Sauvage New"
     assert body["release_year"] == 2015
-    assert [n["name"] for n in body["notes"]] == ["Pepper"]
 
 
 def test_a_source_without_a_parfumo_link_keeps_the_saved_one(session: Session) -> None:

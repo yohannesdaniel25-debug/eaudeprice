@@ -2,7 +2,7 @@
 
 Find the cheapest price for a fragrance across stores, with shipping included.
 
-**Status:** the foundation is in place. You can search and open fragrances. The 26 starter fragrances are real products, but their notes and years were typed in by hand and not checked against a source. The shops and prices are made up. Both get replaced when real data sources are connected.
+**Status:** the foundation is in place. You can search and open fragrances. The 26 starter fragrances are real products, but their years were typed in by hand and not checked against a source. The shops and prices are made up. Both get replaced when real data sources are connected.
 
 ## Run it
 

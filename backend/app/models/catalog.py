@@ -23,12 +23,6 @@ class Gender(StrEnum):
     UNISEX = "unisex"
 
 
-class NotePosition(StrEnum):
-    TOP = "top"
-    HEART = "heart"
-    BASE = "base"
-
-
 class VariantKind(StrEnum):
     BOTTLE = "bottle"
     TESTER = "tester"
@@ -69,9 +63,6 @@ class Fragrance(CreatedAt, Base):
     parfumo_url: Mapped[str | None] = mapped_column(Text)
 
     brand: Mapped[Brand] = relationship(back_populates="fragrances")
-    notes: Mapped[list["FragranceNote"]] = relationship(
-        back_populates="fragrance", cascade="all, delete-orphan", passive_deletes=True
-    )
     variants: Mapped[list["Variant"]] = relationship(back_populates="fragrance")
 
     __table_args__ = (
@@ -86,33 +77,6 @@ class Fragrance(CreatedAt, Base):
             postgresql_ops={"name": "gin_trgm_ops"},
         ),
     )
-
-
-class Note(Base):
-    __tablename__ = "notes"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(100), unique=True)
-    slug: Mapped[str] = mapped_column(String(100), unique=True)
-
-
-class FragranceNote(Base):
-    """Join table: one fragrance has many notes, and one note is in many fragrances."""
-
-    __tablename__ = "fragrance_notes"
-
-    fragrance_id: Mapped[int] = mapped_column(
-        ForeignKey("fragrances.id", ondelete="CASCADE"), primary_key=True
-    )
-    note_id: Mapped[int] = mapped_column(
-        ForeignKey("notes.id", ondelete="RESTRICT"), primary_key=True, index=True
-    )
-    position: Mapped[NotePosition] = mapped_column(
-        text_enum(NotePosition, "position"), primary_key=True
-    )
-
-    fragrance: Mapped[Fragrance] = relationship(back_populates="notes")
-    note: Mapped[Note] = relationship()
 
 
 class Variant(CreatedAt, Base):

@@ -4,7 +4,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from app.models import Concentration, Gender, NotePosition, VariantKind
+from app.models import Concentration, Gender, VariantKind
 
 
 class FromModel(BaseModel):
@@ -14,15 +14,6 @@ class FromModel(BaseModel):
 class BrandOut(FromModel):
     name: str
     slug: str
-
-
-class NoteOut(FromModel):
-    name: str
-    slug: str
-
-
-class PositionedNoteOut(NoteOut):
-    position: NotePosition
 
 
 class BestPriceOut(BaseModel):
@@ -63,7 +54,6 @@ class OfferOut(BaseModel):
 
 
 class FragranceDetail(FragranceSummary):
-    notes: list[PositionedNoteOut]
     offers: list[OfferOut]
     parfumo_url: str | None
 
