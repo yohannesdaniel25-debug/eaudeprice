@@ -54,7 +54,8 @@ def test_seeding_twice_changes_nothing(session: Session) -> None:
 
     first = seed()
     assert first["fragrances"] > 20
-    assert all(first.values()), "every table should have some data"
+    empty = {table for table, rows in first.items() if rows == 0}
+    assert empty == {"store_feeds", "offer_reviews"}, "only real stores fill these"
     assert seed() == first
 
 

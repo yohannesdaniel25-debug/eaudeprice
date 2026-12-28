@@ -11,6 +11,10 @@ x-backend: &backend
     ENVIRONMENT: local
     DATABASE_URL: postgresql+psycopg://eaudeprice:eaudeprice@db:5432/eaudeprice
     REDIS_URL: redis://redis:6379/0
+  # Secrets such as the CJ token. The file is optional and git ignores it.
+  env_file:
+    - path: ./backend/.env
+      required: false
 
 services:
   db:
@@ -64,7 +68,7 @@ services:
   # Celery does not reload on its own. After changing a job: docker compose restart worker
   worker:
     <<: *backend
-    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2
+    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=4
     depends_on: *after-setup
 
   scheduler:

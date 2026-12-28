@@ -36,8 +36,15 @@ class RawOffer:
     price: Decimal
     currency: str
     in_stock: bool
+    shipping: Decimal | None = None  # None when the source does not say
     brand: str | None = None
-    gtin: str | None = None
+    gtin: str | None = None  # the barcode, padded with zeros to 14 digits
+    is_new: bool = True  # False for used, refurbished or damaged items
+    updated_at: datetime | None = None  # when the store itself last changed this product
+
+
+class SourceError(Exception):
+    """A source could not be read. The message is saved, so it must never contain a secret."""
 
 
 class CatalogSource(Protocol):
@@ -47,6 +54,6 @@ class CatalogSource(Protocol):
 
 
 class PriceSource(Protocol):
-    name: str
+    """Every offer of one store. Raises SourceError if the list could not be read to its end."""
 
-    def fetch_offers(self, since: datetime | None) -> Iterable[RawOffer]: ...
+    def fetch_offers(self) -> Iterable[RawOffer]: ...
