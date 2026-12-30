@@ -5,6 +5,7 @@ description = "EauDePrice API and background workers"
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20",
+    "argon2-cffi>=25.1",
     "celery[redis]>=5.7",
     "fastapi>=0.168",
     "httpx>=0.29",
