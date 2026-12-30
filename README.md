@@ -2,7 +2,7 @@
 
 Find the cheapest price for a fragrance across stores, with shipping included.
 
-**Status:** the foundation is in place. You can search and open fragrances. The 26 starter fragrances are real products, but their years were typed in by hand and not checked against a source. The shops and prices are made up. Both get replaced when real data sources are connected.
+**Status:** the foundation is in place. You can search and open fragrances. The 26 starter fragrances are real products, but their years were typed in by hand and not checked against a source. The shops and prices are made up. Both get replaced when real data sources are connected. The hourly price refresher is built, and waits for a CJ account to read real stores.
 
 ## Run it
 
@@ -35,7 +35,8 @@ browser -> web (Next.js) -> api (FastAPI) -> Postgres
 | `backend/app/models` | Database tables |
 | `backend/app/api` | API routes. They stay thin and call `services` |
 | `backend/app/services` | Queries and rules |
-| `backend/app/sources` | The adapter interface for catalog and price sources |
+| `backend/app/sources` | Adapters for catalog and price sources, such as CJ |
+| `backend/app/prices.py` | Commands to add stores and review unsure offers |
 | `backend/app/worker` | Background jobs and their schedule |
 | `backend/app/seed` | Starter fragrances and made-up prices |
 | `backend/alembic/versions` | Database migrations |
@@ -43,7 +44,7 @@ browser -> web (Next.js) -> api (FastAPI) -> Postgres
 | `frontend/src/app/globals.css` | All colors, fonts and corners, as CSS variables |
 | `frontend/src/lib/api.ts` | The only file that calls the API |
 
-[docs/foundation.md](docs/foundation.md) explains why it is built this way.
+[docs/foundation.md](docs/foundation.md) explains why it is built this way. [docs/price-refresh.md](docs/price-refresh.md) explains how prices stay fresh, and how to add a store.
 
 ## Common tasks
 

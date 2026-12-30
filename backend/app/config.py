@@ -3,6 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,6 +17,15 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     # A listing not checked for this long is hidden until it is checked again.
     stale_after_hours: int = 48
+
+    # CJ is the affiliate network that carries the product feeds of many discounters.
+    # SecretStr prints as ****, so the token cannot end up in a log by accident.
+    cj_api_token: SecretStr | None = None
+    cj_company_id: str | None = None
+    cj_website_id: str | None = None  # CJ calls this the PID. It credits sales to our site.
+    cj_api_url: str = "https://ads.api.cj.com/query"
+    # One request every 2.5 seconds is 24 a minute, shared by every store on CJ.
+    cj_seconds_between_requests: float = 2.5
 
     @property
     def is_production(self) -> bool:

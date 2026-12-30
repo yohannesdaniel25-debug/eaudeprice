@@ -71,7 +71,7 @@ The home page shows 24 fragrances, each with its best price. The obvious code ru
 2. **Redis** holds the queue.
 3. The **worker** takes jobs off and runs them.
 
-Today the only job is a heartbeat, which records the time once a minute. It exists to prove the whole chain works before real price jobs depend on it. You can see it as `worker_last_seen` at `/health/ready`.
+One job is a heartbeat, which records the time once a minute and proves that the whole chain works. The others refresh prices, as [price-refresh.md](price-refresh.md) explains. You can see it as `worker_last_seen` at `/health/ready`.
 
 **Why.** Asking ten shops for prices can take a minute. If that happened while a visitor waited, one slow shop would make the site slow. With a queue, visitors only ever read what is already saved.
 
@@ -81,7 +81,7 @@ Today the only job is a heartbeat, which records the time once a minute. It exis
 
 ## 6. Adapters hide where data comes from
 
-`sources/base.py` defines what any source must provide: `fetch_fragrances()` or `fetch_offers()`. The import code knows only that interface. Adding eBay or a CJ feed means writing one new class, and nothing else changes. This is the **adapter pattern**, like a travel plug: the wall differs, the device does not care.
+`sources/base.py` defines what any source must provide: `fetch_fragrances()` or `fetch_offers()`. The import code knows only that interface. `sources/cj.py` reads stores on CJ. Adding another network means writing one new class and naming it in `registry.py`. This is the **adapter pattern**, like a travel plug: the wall differs, the device does not care.
 
 The `source_mappings` table remembers the result of matching: "product 8812 at this shop is our Sauvage EDT 100 ml". Barcodes go there too, because one bottle can have several.
 
@@ -113,7 +113,7 @@ Because a page may be a few minutes old, each price shows when it was checked. A
 ## What is not here yet
 
 - **Login and 2FA.** To be built together, step by step. There are no user tables yet.
-- **Real prices, and matching products between shops.** The interface is ready, but no source is connected.
+- **Real prices.** The refresher is ready, but no real store is connected yet.
 - **Typo tolerance and ranking in search.** Search finds exact pieces of a name for now.
 - **Redis cache, rate limits, alerts and deployment.**
 - **Prices in other currencies.** Only US dollars are compared, because ranking euros against dollars needs exchange rates.

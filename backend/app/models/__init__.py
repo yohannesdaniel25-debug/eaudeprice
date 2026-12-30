@@ -9,7 +9,16 @@ from app.models.catalog import (
     Variant,
     VariantKind,
 )
-from app.models.pricing import Listing, PriceHistory, Retailer, SourceMapping
+from app.models.pricing import (
+    Listing,
+    OfferReview,
+    PriceHistory,
+    Retailer,
+    ReviewReason,
+    ReviewStatus,
+    SourceMapping,
+    StoreFeed,
+)
 
 __all__ = [
     "Base",
@@ -18,9 +27,13 @@ __all__ = [
     "Fragrance",
     "Gender",
     "Listing",
+    "OfferReview",
     "PriceHistory",
     "Retailer",
+    "ReviewReason",
+    "ReviewStatus",
     "SourceMapping",
+    "StoreFeed",
     "Variant",
     "VariantKind",
 ]

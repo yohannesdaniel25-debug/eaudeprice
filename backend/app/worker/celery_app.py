@@ -33,5 +33,12 @@ celery_app.conf.update(
             # Drop old heartbeats rather than running a backlog after downtime.
             "options": {"expires": 50},
         },
+        # Looks every minute for stores whose hourly turn has come. Each store has its own
+        # interval in the database, so adding a store needs no change here.
+        "queue-due-stores": {
+            "task": "prices.queue_due_stores",
+            "schedule": 60.0,
+            "options": {"expires": 50},
+        },
     },
 )
