@@ -121,7 +121,7 @@ def list_offers(session: Session, fragrance_id: int) -> list[OfferOut]:
     )
     return [
         OfferOut(
-            listing_id=listing.id,
+            id=f"listing-{listing.id}",
             retailer=retailer,
             url=listing.url,
             size_ml=float(variant.size_ml),

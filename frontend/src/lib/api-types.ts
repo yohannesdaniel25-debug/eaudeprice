@@ -78,6 +78,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fragrances/{slug}/live-offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live Offers */
+        get: operations["getLiveOffers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fragrances/{slug}/price-history": {
         parameters: {
             query?: never;
@@ -197,10 +214,20 @@ export interface components {
              */
             status: "ok" | "unavailable";
         };
+        /**
+         * LiveOffersOut
+         * @description Prices asked from the stores just now, or at most 10 minutes ago.
+         */
+        LiveOffersOut: {
+            /** Offers */
+            offers: components["schemas"]["OfferOut"][];
+            /** Failed Stores */
+            failed_stores: string[];
+        };
         /** OfferOut */
         OfferOut: {
-            /** Listing Id */
-            listing_id: number;
+            /** Id */
+            id: string;
             /** Retailer */
             retailer: string;
             /** Url */
@@ -409,6 +436,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FragranceDetail"];
+                };
+            };
+            /** @description No fragrance has this slug */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLiveOffers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveOffersOut"];
                 };
             };
             /** @description No fragrance has this slug */

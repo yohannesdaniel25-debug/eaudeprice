@@ -2,6 +2,14 @@ import type { Offer } from "./api";
 
 export type OfferGroup = { key: string; offers: Offer[] };
 
+/** Puts saved and live offers in one list, in the same order as the API sorts each of them. */
+export function mergeOffers(saved: Offer[], live: Offer[]): Offer[] {
+  return [...saved, ...live].toSorted(
+    (a, b) =>
+      Number(b.in_stock) - Number(a.in_stock) || a.price_per_ml_cents - b.price_per_ml_cents,
+  );
+}
+
 /**
  * Splits offers by size and kind, because a tester is not a fair comparison with a full
  * bottle. The API already sorted the offers, and each group keeps that order.

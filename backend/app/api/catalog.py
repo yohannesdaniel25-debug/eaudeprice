@@ -3,17 +3,20 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 
+from app.cache import RedisDep
 from app.db import SessionDep
 from app.models import Gender, VariantKind
 from app.schemas.catalog import (
     BrandOut,
     FragranceDetail,
     FragranceSummary,
+    LiveOffersOut,
     Page,
     PriceHistoryOut,
 )
 from app.services import catalog
 from app.services.catalog import FragranceSort
+from app.services.live_prices import LiveClientDep, get_live_offers
 from app.services.price_history import get_price_history
 
 router = APIRouter(prefix="/api/v1", tags=["catalog"])
@@ -44,6 +47,20 @@ def get_fragrance(slug: str, session: SessionDep) -> FragranceDetail:
     if fragrance is None:
         raise HTTPException(status_code=404, detail="Fragrance not found")
     return fragrance
+
+
+@router.get(
+    "/fragrances/{slug}/live-offers",
+    operation_id="getLiveOffers",
+    responses={404: {"description": "No fragrance has this slug"}},
+)
+def live_offers(
+    slug: str, session: SessionDep, redis: RedisDep, open_client: LiveClientDep
+) -> LiveOffersOut:
+    found = get_live_offers(session, redis, slug, open_client)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Fragrance not found")
+    return found
 
 
 @router.get("/fragrances/{slug}/price-history", operation_id="getPriceHistory")

@@ -224,6 +224,51 @@
         }
       }
     },
+    "/api/v1/fragrances/{slug}/live-offers": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Live Offers",
+        "operationId": "getLiveOffers",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveOffersOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No fragrance has this slug"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/fragrances/{slug}/price-history": {
       "get": {
         "tags": [
@@ -578,11 +623,36 @@
         ],
         "title": "Health"
       },
+      "LiveOffersOut": {
+        "properties": {
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/OfferOut"
+            },
+            "type": "array",
+            "title": "Offers"
+          },
+          "failed_stores": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failed Stores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "offers",
+          "failed_stores"
+        ],
+        "title": "LiveOffersOut",
+        "description": "Prices asked from the stores just now, or at most 10 minutes ago."
+      },
       "OfferOut": {
         "properties": {
-          "listing_id": {
-            "type": "integer",
-            "title": "Listing Id"
+          "id": {
+            "type": "string",
+            "title": "Id"
           },
           "retailer": {
             "type": "string",
@@ -638,7 +708,7 @@
         },
         "type": "object",
         "required": [
-          "listing_id",
+          "id",
           "retailer",
           "url",
           "size_ml",

@@ -39,7 +39,7 @@ class FragranceSummary(BaseModel):
 
 
 class OfferOut(BaseModel):
-    listing_id: int
+    id: str  # only used to tell the rows apart
     retailer: str
     url: str
     size_ml: float
@@ -51,6 +51,13 @@ class OfferOut(BaseModel):
     currency: str
     in_stock: bool
     last_checked_at: datetime
+
+
+class LiveOffersOut(BaseModel):
+    """Prices asked from the stores just now, or at most 10 minutes ago."""
+
+    offers: list[OfferOut]
+    failed_stores: list[str]
 
 
 class FragranceDetail(FragranceSummary):

@@ -8,14 +8,17 @@ import { OfferTable } from "@/components/offer-table";
 import { PriceChart } from "@/components/price-chart";
 import { StoreLink } from "@/components/store-link";
 import {
+  type FragranceDetail,
   getFragrance,
+  getLiveOffers,
   getPriceHistory,
   HISTORY_DAYS,
+  type LiveOffers,
   type Offer,
 } from "@/lib/api";
 import { toSteps } from "@/lib/chart";
 import { describe, money, sizeLabel } from "@/lib/format";
-import { bestOffer, defaultGroup, groupOffers } from "@/lib/offers";
+import { bestOffer, defaultGroup, groupOffers, mergeOffers } from "@/lib/offers";
 
 type Props = PageProps<"/fragrance/[slug]">;
 
@@ -44,8 +47,26 @@ async function Fragrance({ params, searchParams }: Props) {
   const found = await getFragrance(slug);
   if (!found) notFound();
 
-  const { fragrance, loadedAt } = found;
-  const groups = groupOffers(fragrance.offers);
+  // Saved prices show at once. The page updates itself when the live stores have answered.
+  const saved = { fragrance: found.fragrance, size: String(size), now: found.loadedAt };
+  return (
+    <Suspense key={slug} fallback={<Prices {...saved} live={null} />}>
+      <PricesWithLive {...saved} />
+    </Suspense>
+  );
+}
+
+type PricesProps = { fragrance: FragranceDetail; size: string; now: number };
+
+async function PricesWithLive(props: PricesProps) {
+  const { live, loadedAt } = await getLiveOffers(props.fragrance.slug);
+  return <Prices {...props} live={live} now={loadedAt} />;
+}
+
+/** `live` is null while the live stores are still being asked. */
+function Prices({ fragrance, size, now, live }: PricesProps & { live: LiveOffers | null }) {
+  const { slug } = fragrance;
+  const groups = groupOffers(mergeOffers(fragrance.offers, live?.offers ?? []));
   const selected = groups.find((group) => group.key === size) ?? defaultGroup(groups);
   const best = selected && bestOffer(selected.offers);
 
@@ -87,7 +108,9 @@ async function Fragrance({ params, searchParams }: Props) {
                 <div className="flex flex-col items-start gap-3">
                   <p className="max-w-[34ch] text-[17px]">
                     Cheapest today at {best.retailer}
-                    {best.shipping_cents === null ? ". Shipping is not known." : ", with shipping."}
+                    {best.shipping_cents === null
+                      ? ", before shipping. This store shows shipping at checkout."
+                      : ", with shipping."}
                   </p>
                   {/* On phones the button stays in reach at the bottom of the screen. */}
                   <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:border-t max-md:border-line max-md:bg-bg max-md:p-3">
@@ -98,16 +121,23 @@ async function Fragrance({ params, searchParams }: Props) {
                 </div>
               </>
             ) : (
-              <p className="text-[17px]">No store has a current price for this right now.</p>
+              <p className="text-[17px]">
+                {live
+                  ? "No store has a current price for this right now."
+                  : "Asking stores for their price."}
+              </p>
             )}
           </div>
         </div>
       </div>
 
+      <p role="status" className="mb-4 text-sm text-muted empty:hidden">
+        {liveStatus(live)}
+      </p>
       {selected && (
         <section className="mb-12">
           <h2 className="mb-2 text-2xl">Stores</h2>
-          <OfferTable offers={selected.offers} best={best} now={loadedAt} />
+          <OfferTable offers={selected.offers} best={best} now={now} />
           <p className="mt-3 text-sm text-muted">
             EauDePrice may earn a commission from store links. It never changes the order.
           </p>
@@ -117,13 +147,20 @@ async function Fragrance({ params, searchParams }: Props) {
       <div className="flex flex-wrap gap-x-16 gap-y-12 max-md:pb-16">
         {selected && (
           <Suspense fallback={<div className="h-80 min-w-0 flex-[2_1_480px]" />}>
-            <History slug={slug} offer={selected.offers[0]} now={loadedAt} />
+            <History slug={slug} offer={selected.offers[0]} now={now} />
           </Suspense>
         )}
         {fragrance.parfumo_url && <Notes name={fragrance.name} url={fragrance.parfumo_url} />}
       </div>
     </>
   );
+}
+
+function liveStatus(live: LiveOffers | null): string {
+  if (!live) return "Checking more stores for live prices.";
+  if (live.failed_stores.length === 0) return "";
+  const names = new Intl.ListFormat("en-US").format(live.failed_stores);
+  return `No answer from ${names} just now, so a lower price may exist there.`;
 }
 
 /** The notes stay on Parfumo, because we have no permission to copy them. */
@@ -153,9 +190,12 @@ async function History({ slug, offer, now }: { slug: string; offer: Offer; now: 
   if (steps.length === 0) return null;
   return (
     <section className="min-w-0 flex-[2_1_480px] max-md:basis-full">
-      <h2 className="mb-5 text-xl">
+      <h2 className="mb-1 text-xl">
         Lowest price for {sizeLabel(offer).toLowerCase()}, last {HISTORY_DAYS} days
       </h2>
+      <p className="mb-5 text-sm text-muted">
+        Stores with live prices are not in this graph, because their prices may not be stored.
+      </p>
       <PriceChart steps={steps} currency={history.currency} now={now} days={HISTORY_DAYS} />
     </section>
   );

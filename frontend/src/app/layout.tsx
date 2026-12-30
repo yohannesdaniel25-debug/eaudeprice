@@ -35,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="flex items-center gap-3">
               {process.env.SAMPLE_DATA === "true" && (
                 <span className="border border-dashed border-muted px-2 py-1 text-[13px]">
-                  Sample data
+                  Demo Shops are made up
                 </span>
               )}
               <ThemeSwitch />

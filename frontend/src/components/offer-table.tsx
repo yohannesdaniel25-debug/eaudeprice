@@ -27,7 +27,7 @@ export function OfferTable({ offers, best, now }: Props) {
         </thead>
         <tbody>
           {offers.map((offer) => (
-            <TableRow key={offer.listing_id} offer={offer} isBest={offer === best} now={now} />
+            <TableRow key={offer.id} offer={offer} isBest={offer === best} now={now} />
           ))}
         </tbody>
       </table>
@@ -35,7 +35,7 @@ export function OfferTable({ offers, best, now }: Props) {
       <ul className="border-t-2 border-ink md:hidden">
         {offers.map((offer) => (
           <li
-            key={offer.listing_id}
+            key={offer.id}
             className={`border-b border-line ${offer === best ? "bg-tint" : ""}`}
           >
             <PhoneRow offer={offer} now={now} />
