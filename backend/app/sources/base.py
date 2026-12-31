@@ -20,6 +20,7 @@ class RawFragrance:
     name: str
     concentration: Concentration
     brand_country: str | None = None
+    line: str | None = None  # None when the source does not say
     gender: Gender | None = None
     release_year: int | None = None
     parfumo_url: str | None = None

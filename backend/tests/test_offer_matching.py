@@ -69,6 +69,10 @@ def describe(matcher: Matcher, match: Match | None) -> str | None:
         ("Dolce & Gabbana", "Light Blue Pour Homme EDT 4.2 oz", "Light Blue edt 125?"),
         ("Dolce & Gabbana", "Light Blue Cologne EDT Spray 4.2 oz", "Light Blue edt 125?"),
         ("Dior", "Dior Sauvage 3.4 oz", "Sauvage edt 100?"),
+        # Creed sells both Aventus and Aventus Cologne
+        ("Creed", "Creed Aventus Cologne Eau de Parfum 100 ml", "Aventus edp 100?"),
+        ("Creed", "Aventus Cologne by Creed EDP 100 ml", "Aventus edp 100?"),
+        ("Dior", "Dior Sauvage EDT 3.4 oz (No Box)", None),
     ],
 )
 def test_titles(matcher: Matcher, brand: str | None, title: str, expected: str | None) -> None:
@@ -85,7 +89,7 @@ def test_a_name_made_of_ordinary_words_does_not_match_everything(session: Sessio
 
 def test_gender_check_ignores_unisex_fragrances(session: Session) -> None:
     fragrance: Fragrance = add_fragrance(session, "Creed", "Aventus", Concentration.EDP)
-    title = "Creed Aventus Cologne EDP 100 ml"
+    title = "Creed Aventus for Men EDP 100 ml"
     for gender, sure in ((Gender.MEN, True), (Gender.UNISEX, True), (Gender.WOMEN, False)):
         fragrance.gender = gender
         match = Matcher([fragrance]).match(title)

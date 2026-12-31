@@ -8,13 +8,13 @@ export type Step = { from: number; to: number; cents: number };
 /** Turns points into flat stretches. Times when nobody had stock are left out. */
 export function toSteps(points: Point[], now: number): Step[] {
   return points.flatMap((point, i) => {
-    if (point.total_cents === null) return [];
+    if (point.price_cents === null) return [];
     const next = points[i + 1];
     return [
       {
         from: Date.parse(point.at),
         to: next ? Date.parse(next.at) : now,
-        cents: point.total_cents,
+        cents: point.price_cents,
       },
     ];
   });

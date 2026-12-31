@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.models import Brand, Fragrance, SourceMapping, Variant
+from app.models import Brand, Fragrance, Line, SourceMapping, Variant
 from app.services.slugs import slugify
 from app.sources.base import CatalogSource, RawFragrance
 
@@ -30,6 +30,9 @@ def _import_one(session: Session, source: str, raw: RawFragrance) -> None:
     # Most sources know nothing about Parfumo, and they must not erase a link we have.
     if raw.parfumo_url:
         values["parfumo_url"] = raw.parfumo_url
+    # The same goes for the line.
+    if raw.line:
+        values["line_id"] = _upsert_line(session, brand_id, raw.brand, raw.line)
     known_id = session.scalar(
         select(SourceMapping.fragrance_id).where(
             SourceMapping.source == source, SourceMapping.external_id == raw.external_id
@@ -38,7 +41,9 @@ def _import_one(session: Session, source: str, raw: RawFragrance) -> None:
     if known_id is not None:
         # Keep the slug even if the name changed, so existing links keep working.
         fragrance = session.get_one(Fragrance, known_id, populate_existing=True)
-        fragrance.brand_id = brand_id
+        if fragrance.brand_id != brand_id:
+            fragrance.brand_id = brand_id
+            fragrance.line_id = None  # The old line belongs to the old brand.
         fragrance.name = raw.name
         fragrance.concentration = raw.concentration
         for column, value in values.items():
@@ -88,3 +93,14 @@ def _upsert_brand(session: Session, raw: RawFragrance) -> int:
         session.flush()
         brand_id = brand.id
     return brand_id
+
+
+def _upsert_line(session: Session, brand_id: int, brand: str, name: str) -> int:
+    slug = slugify(f"{brand} {name}")
+    line_id = session.scalar(select(Line.id).where(Line.slug == slug))
+    if line_id is None:
+        line = Line(brand_id=brand_id, name=name, slug=slug)
+        session.add(line)
+        session.flush()
+        line_id = line.id
+    return line_id

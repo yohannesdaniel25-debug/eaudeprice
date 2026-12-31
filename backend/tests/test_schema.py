@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from alembic import command
-from app.models import Listing, SourceMapping
+from app.models import Line, Listing, SourceMapping
 from tests.factories import add_fragrance, add_offer
 
 
@@ -47,4 +47,15 @@ def test_same_listing_cannot_be_stored_twice(session: Session) -> None:
 def test_source_mapping_needs_exactly_one_target(session: Session) -> None:
     session.add(SourceMapping(source="x", external_id="1"))
     with pytest.raises(IntegrityError, match="exactly_one_target"):
+        session.flush()
+
+
+def test_a_fragrance_cannot_be_in_a_line_of_another_brand(session: Session) -> None:
+    sauvage = add_fragrance(session, "Dior", "Sauvage")
+    chanel = add_fragrance(session, "Chanel", "Coco")
+    line = Line(brand_id=chanel.brand_id, name="Coco", slug="chanel-coco")
+    session.add(line)
+    session.flush()
+    sauvage.line_id = line.id
+    with pytest.raises(IntegrityError, match="fk_fragrances_line_id_lines"):
         session.flush()

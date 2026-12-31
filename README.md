@@ -1,8 +1,8 @@
 # EauDePrice
 
-Find the cheapest price for a fragrance across stores, with shipping included.
+Find the cheapest price for a fragrance across stores.
 
-**Status:** the foundation is in place. You can search and open fragrances. The 26 starter fragrances are real products, but their years were typed in by hand and not checked against a source. The shops and prices are made up. Both get replaced when real data sources are connected. The hourly price refresher is built, and waits for a CJ account to read real stores.
+**Status:** the foundation is in place. You can search and open fragrances. The 28 starter fragrances are real products, but their years were typed in by hand and not checked against a source. Prices from 8 real stores are looked up live when you open a fragrance. The three Demo Shops and their prices are made up, and get replaced when real stores are connected to the hourly price refresher, which waits for a CJ account.
 
 ## Run it
 
@@ -27,6 +27,7 @@ To stop, press Ctrl+C. To also erase the database, run `docker compose down -v`.
 ```
 browser -> web (Next.js) -> api (FastAPI) -> Postgres
                                           -> Redis
+                                          -> 8 Shopify stores (live prices)
            scheduler -> Redis queue -> worker -> Postgres
 ```
 
@@ -44,7 +45,7 @@ browser -> web (Next.js) -> api (FastAPI) -> Postgres
 | `frontend/src/app/globals.css` | All colors, fonts and corners, as CSS variables |
 | `frontend/src/lib/api.ts` | The only file that calls the API |
 
-[docs/foundation.md](docs/foundation.md) explains why it is built this way. [docs/price-refresh.md](docs/price-refresh.md) explains how prices stay fresh, and how to add a store.
+[docs/foundation.md](docs/foundation.md) explains why it is built this way. [docs/price-refresh.md](docs/price-refresh.md) explains how prices stay fresh, and how to add a store. [docs/live-prices.md](docs/live-prices.md) explains the stores that are asked live. [docs/looks.md](docs/looks.md) explains the lettering and bottle of each fragrance line.
 
 ## Common tasks
 

@@ -15,6 +15,7 @@
   --on-accent: #ffffff;
   --tint: #e6ebfc;
   --liquid: #dce3fa;
+  --bottle-edge: transparent;
   --corner: 0px;
   --heading-width: 125%;
 }
@@ -31,6 +32,7 @@
   --on-accent: #0f131a;
   --tint: #1c2748;
   --liquid: #2a3b78;
+  --bottle-edge: #edf1f7;
 }
 
 /* Makes classes such as dark:hidden follow the switch instead of the device setting. */
@@ -58,11 +60,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-h1,
-h2,
-.wide {
-  font-stretch: var(--heading-width);
-  font-weight: 700;
+/* In the base layer, so the lettering of a fragrance name can replace the weight. */
+@layer base {
+  h1,
+  h2,
+  .wide {
+    font-stretch: var(--heading-width);
+    font-weight: 700;
+  }
 }
 
 :focus-visible {

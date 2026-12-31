@@ -6,6 +6,7 @@ from app.models.catalog import (
     Concentration,
     Fragrance,
     Gender,
+    Line,
     Variant,
     VariantKind,
 )
@@ -26,6 +27,7 @@ __all__ = [
     "Concentration",
     "Fragrance",
     "Gender",
+    "Line",
     "Listing",
     "OfferReview",
     "PriceHistory",

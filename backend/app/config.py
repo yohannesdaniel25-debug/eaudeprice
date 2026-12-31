@@ -27,6 +27,14 @@ class Settings(BaseSettings):
     # One request every 2.5 seconds is 24 a minute, shared by every store on CJ.
     cj_seconds_between_requests: float = 2.5
 
+    # Stores on Shopify are asked for prices while somebody looks at a fragrance.
+    live_prices: bool = True
+    # Shopify wants to know what kind of app is asking. This is its own sample, for development.
+    # Once the site is online, publish our own file and put its address here.
+    shopify_agent_profile_url: str = (
+        "https://shopify.dev/ucp/agent-profiles/2026-08-25/valid-with-capabilities.json"
+    )
+
     @property
     def is_production(self) -> bool:
         return self.environment == "production"

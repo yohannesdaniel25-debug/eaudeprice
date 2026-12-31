@@ -12,32 +12,23 @@ const CONCENTRATIONS: Record<FragranceSummary["concentration"], string | null> =
   other: null,
 };
 
-/** "Dior, eau de toilette, 2015", leaving out whatever is unknown. */
+/** "eau de toilette, 2015", leaving out whatever is unknown. */
 export function describe(fragrance: FragranceSummary): string {
-  return [
-    fragrance.brand.name,
-    CONCENTRATIONS[fragrance.concentration],
-    fragrance.release_year,
-  ]
+  return [CONCENTRATIONS[fragrance.concentration], fragrance.release_year]
     .filter(Boolean)
     .join(", ");
 }
 
-const KINDS: Record<Offer["kind"], string | null> = {
-  bottle: null,
-  tester: "Tester",
-  decant: "Decant",
-  gift_set: "Gift set",
+const KINDS: Record<Offer["kind"], string> = {
+  bottle: "bottle",
+  tester: "tester",
+  decant: "decant",
+  gift_set: "gift set",
 };
 
+/** "5 ml decant". Always names the kind, so a small decant never looks like a cheap bottle. */
 export function sizeLabel(offer: Pick<Offer, "kind" | "size_ml">): string {
-  return [KINDS[offer.kind], `${offer.size_ml} ml`].filter(Boolean).join(", ");
-}
-
-export function shippingLabel(offer: Offer): string {
-  if (offer.shipping_cents === null) return "Not known";
-  if (offer.shipping_cents === 0) return "Free";
-  return money(offer.shipping_cents, offer.currency);
+  return `${offer.size_ml} ml ${KINDS[offer.kind]}`;
 }
 
 export function timeAgo(date: string, now: number): string {

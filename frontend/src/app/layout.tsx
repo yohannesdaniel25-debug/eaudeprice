@@ -16,7 +16,7 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   title: { default: "EauDePrice", template: "%s | EauDePrice" },
-  description: "Find the cheapest price for a fragrance across stores, with shipping included.",
+  description: "Find the cheapest price for a fragrance across stores.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -34,8 +34,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <div className="flex items-center gap-3">
               {process.env.SAMPLE_DATA === "true" && (
-                <span className="border border-dashed border-muted px-2 py-1 text-[13px]">
-                  Sample data
+                <span className="border border-dashed border-muted px-2 whitespace-nowrap py-1 text-[13px]">
+                  Demo Shops are fake
                 </span>
               )}
               <ThemeSwitch />

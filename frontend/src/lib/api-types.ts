@@ -78,6 +78,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fragrances/{slug}/live-offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live Offers */
+        get: operations["getLiveOffers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fragrances/{slug}/price-history": {
         parameters: {
             query?: never;
@@ -120,11 +137,11 @@ export interface components {
          * BestPriceOut
          * @description The lowest price to own a full bottle, in stock and checked recently.
          *
-         *     This is the actual price with shipping, not the price per ml, so it is often a small size.
+         *     This is the price of the item, not the price per ml, so it is often a small size.
          */
         BestPriceOut: {
-            /** Total Cents */
-            total_cents: number;
+            /** Price Cents */
+            price_cents: number;
             /** Retailer */
             retailer: string;
             /** Size Ml */
@@ -151,6 +168,7 @@ export interface components {
             /** Name */
             name: string;
             brand: components["schemas"]["BrandOut"];
+            line: components["schemas"]["LineOut"] | null;
             concentration: components["schemas"]["Concentration"];
             gender: components["schemas"]["Gender"] | null;
             /** Release Year */
@@ -173,6 +191,7 @@ export interface components {
             /** Name */
             name: string;
             brand: components["schemas"]["BrandOut"];
+            line: components["schemas"]["LineOut"] | null;
             concentration: components["schemas"]["Concentration"];
             gender: components["schemas"]["Gender"] | null;
             /** Release Year */
@@ -197,10 +216,27 @@ export interface components {
              */
             status: "ok" | "unavailable";
         };
+        /** LineOut */
+        LineOut: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * LiveOffersOut
+         * @description Prices asked from the stores just now, or at most 10 minutes ago.
+         */
+        LiveOffersOut: {
+            /** Offers */
+            offers: components["schemas"]["OfferOut"][];
+            /** Failed Stores */
+            failed_stores: string[];
+        };
         /** OfferOut */
         OfferOut: {
-            /** Listing Id */
-            listing_id: number;
+            /** Id */
+            id: string;
             /** Retailer */
             retailer: string;
             /** Url */
@@ -210,10 +246,6 @@ export interface components {
             kind: components["schemas"]["VariantKind"];
             /** Price Cents */
             price_cents: number;
-            /** Shipping Cents */
-            shipping_cents: number | null;
-            /** Total Cents */
-            total_cents: number;
             /** Price Per Ml Cents */
             price_per_ml_cents: number;
             /** Currency */
@@ -246,7 +278,7 @@ export interface components {
         };
         /**
          * PricePoint
-         * @description The lowest total from this moment until the next point.
+         * @description The lowest price from this moment until the next point.
          */
         PricePoint: {
             /**
@@ -254,8 +286,8 @@ export interface components {
              * Format: date-time
              */
             at: string;
-            /** Total Cents */
-            total_cents: number | null;
+            /** Price Cents */
+            price_cents: number | null;
         };
         /** Readiness */
         Readiness: {
@@ -409,6 +441,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FragranceDetail"];
+                };
+            };
+            /** @description No fragrance has this slug */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLiveOffers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveOffersOut"];
                 };
             };
             /** @description No fragrance has this slug */

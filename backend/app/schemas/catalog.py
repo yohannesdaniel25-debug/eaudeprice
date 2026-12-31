@@ -16,13 +16,18 @@ class BrandOut(FromModel):
     slug: str
 
 
+class LineOut(FromModel):
+    name: str
+    slug: str
+
+
 class BestPriceOut(BaseModel):
     """The lowest price to own a full bottle, in stock and checked recently.
 
-    This is the actual price with shipping, not the price per ml, so it is often a small size.
+    This is the price of the item, not the price per ml, so it is often a small size.
     """
 
-    total_cents: int
+    price_cents: int
     retailer: str
     size_ml: float
     currency: str
@@ -32,6 +37,7 @@ class FragranceSummary(BaseModel):
     slug: str
     name: str
     brand: BrandOut
+    line: LineOut | None  # None when the fragrance is not part of a line
     concentration: Concentration
     gender: Gender | None
     release_year: int | None
@@ -39,18 +45,23 @@ class FragranceSummary(BaseModel):
 
 
 class OfferOut(BaseModel):
-    listing_id: int
+    id: str  # only used to tell the rows apart
     retailer: str
     url: str
     size_ml: float
     kind: VariantKind
     price_cents: int
-    shipping_cents: int | None  # None when the store's shipping cost is unknown
-    total_cents: int
-    price_per_ml_cents: float  # total_cents divided by size_ml
+    price_per_ml_cents: float  # price_cents divided by size_ml
     currency: str
     in_stock: bool
     last_checked_at: datetime
+
+
+class LiveOffersOut(BaseModel):
+    """Prices asked from the stores just now, or at most 10 minutes ago."""
+
+    offers: list[OfferOut]
+    failed_stores: list[str]
 
 
 class FragranceDetail(FragranceSummary):
@@ -59,10 +70,10 @@ class FragranceDetail(FragranceSummary):
 
 
 class PricePoint(BaseModel):
-    """The lowest total from this moment until the next point."""
+    """The lowest price from this moment until the next point."""
 
     at: datetime
-    total_cents: int | None  # None when no store had it in stock
+    price_cents: int | None  # None when no store had it in stock
 
 
 class PriceHistoryOut(BaseModel):

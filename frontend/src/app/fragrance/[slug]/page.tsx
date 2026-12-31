@@ -6,16 +6,21 @@ import { Suspense } from "react";
 import { Bottle } from "@/components/bottle";
 import { OfferTable } from "@/components/offer-table";
 import { PriceChart } from "@/components/price-chart";
+import { SizeSelect } from "@/components/size-select";
 import { StoreLink } from "@/components/store-link";
 import {
+  type FragranceDetail,
   getFragrance,
+  getLiveOffers,
   getPriceHistory,
   HISTORY_DAYS,
+  type LiveOffers,
   type Offer,
 } from "@/lib/api";
 import { toSteps } from "@/lib/chart";
 import { describe, money, sizeLabel } from "@/lib/format";
-import { bestOffer, defaultGroup, groupOffers } from "@/lib/offers";
+import { lookOf } from "@/lib/looks";
+import { bestOffer, defaultGroup, groupOffers, mergeOffers, sizeSections } from "@/lib/offers";
 
 type Props = PageProps<"/fragrance/[slug]">;
 
@@ -25,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { name, brand } = found.fragrance;
   return {
     title: `${name} by ${brand.name}`,
-    description: `Compare prices for ${name} by ${brand.name}, with shipping included.`,
+    description: `Compare prices for ${name} by ${brand.name} across stores.`,
   };
 }
 
@@ -44,41 +49,62 @@ async function Fragrance({ params, searchParams }: Props) {
   const found = await getFragrance(slug);
   if (!found) notFound();
 
-  const { fragrance, loadedAt } = found;
-  const groups = groupOffers(fragrance.offers);
+  // Saved prices show at once. The page updates itself when the live stores have answered.
+  const saved = { fragrance: found.fragrance, size: String(size), now: found.loadedAt };
+  return (
+    <Suspense key={slug} fallback={<Prices {...saved} live={null} />}>
+      <PricesWithLive {...saved} />
+    </Suspense>
+  );
+}
+
+type PricesProps = { fragrance: FragranceDetail; size: string; now: number };
+
+async function PricesWithLive(props: PricesProps) {
+  const { live, loadedAt } = await getLiveOffers(props.fragrance.slug);
+  return <Prices {...props} live={live} now={loadedAt} />;
+}
+
+/** `live` is null while the live stores are still being asked. */
+function Prices({ fragrance, size, now, live }: PricesProps & { live: LiveOffers | null }) {
+  const { slug } = fragrance;
+  const look = lookOf(fragrance);
+  const groups = groupOffers(mergeOffers(fragrance.offers, live?.offers ?? []));
   const selected = groups.find((group) => group.key === size) ?? defaultGroup(groups);
   const best = selected && bestOffer(selected.offers);
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-16 gap-y-8 py-10">
-        <Bottle className="hidden w-44 md:block" />
-        <div className="min-w-0 flex-1 basis-80">
-          <p className="mb-2 text-[17px] text-muted">{describe(fragrance)}</p>
-          <h1 className="text-[clamp(36px,5.4vw,72px)] leading-none tracking-[-0.03em] wrap-anywhere">
+      {/* On phones the price goes below the bottle and the name, and uses the full width. */}
+      <div className="grid grid-cols-[4rem_minmax(0,1fr)] gap-x-5 gap-y-6 py-8 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-x-16 md:py-10">
+        <Bottle name={look.bottle} className="self-center md:row-span-2" />
+        <div className="self-center md:self-end">
+          <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[17px] text-muted">
+            <Link
+              href={`/brand/${fragrance.brand.slug}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-control border border-muted bg-surface px-4 font-semibold text-ink hover:border-accent hover:text-accent"
+            >
+              {fragrance.brand.name}
+              <span className="sr-only">, see all fragrances</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+            {describe(fragrance)}
+          </p>
+          <h1
+            className={`text-[clamp(30px,5.4vw,72px)] leading-none wrap-anywhere ${
+              look.nameClass || "tracking-[-0.03em]"
+            }`}
+          >
             {fragrance.name}
           </h1>
-          {selected && (
-            <nav aria-label="Sizes" className="mt-6 flex flex-wrap gap-2">
-              {groups.map(({ key, offers }) => (
-                <Link
-                  key={key}
-                  href={`/fragrance/${slug}?size=${key}`}
-                  scroll={false}
-                  aria-current={key === selected.key ? "true" : undefined}
-                  className="flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-[15px] aria-[current]:border-ink aria-[current]:bg-ink aria-[current]:text-bg"
-                >
-                  {sizeLabel(offers[0])}
-                </Link>
-              ))}
-            </nav>
-          )}
-          <div className="mt-6 flex flex-wrap items-end gap-x-10 gap-y-4 border-t-2 border-ink pt-5">
+        </div>
+        <div className="max-md:col-span-2">
+          <div className="flex flex-wrap items-end gap-x-10 gap-y-4 border-t-2 border-ink pt-5">
             {best ? (
               <>
                 <p>
                   <span className="block text-[clamp(56px,7vw,88px)] leading-[0.95] font-bold tracking-[-0.04em]">
-                    {money(best.total_cents, best.currency)}
+                    {money(best.price_cents, best.currency)}
                   </span>
                   <span className="mt-2 block text-muted">
                     {sizeLabel(best)}, {money(best.price_per_ml_cents, best.currency)} per ml
@@ -86,8 +112,7 @@ async function Fragrance({ params, searchParams }: Props) {
                 </p>
                 <div className="flex flex-col items-start gap-3">
                   <p className="max-w-[34ch] text-[17px]">
-                    Cheapest today at {best.retailer}
-                    {best.shipping_cents === null ? ". Shipping is not known." : ", with shipping."}
+                    Cheapest today at {best.retailer}, before shipping.
                   </p>
                   {/* On phones the button stays in reach at the bottom of the screen. */}
                   <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:border-t max-md:border-line max-md:bg-bg max-md:p-3">
@@ -98,18 +123,32 @@ async function Fragrance({ params, searchParams }: Props) {
                 </div>
               </>
             ) : (
-              <p className="text-[17px]">No store has a current price for this right now.</p>
+              <p className="text-[17px]">
+                {live
+                  ? "No store has a current price for this right now."
+                  : "Asking stores for their price."}
+              </p>
             )}
           </div>
         </div>
       </div>
 
+      <p role="status" className="mb-4 text-sm text-muted empty:hidden">
+        {liveStatus(live)}
+      </p>
       {selected && (
         <section className="mb-12">
-          <h2 className="mb-2 text-2xl">Stores</h2>
-          <OfferTable offers={selected.offers} best={best} now={loadedAt} />
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <h2 className="text-2xl">Stores</h2>
+            <SizeSelect
+              path={`/fragrance/${slug}`}
+              sections={sizeSections(groups)}
+              selected={selected.key}
+            />
+          </div>
+          <OfferTable offers={selected.offers} best={best} now={now} />
           <p className="mt-3 text-sm text-muted">
-            EauDePrice may earn a commission from store links. It never changes the order.
+            Prices do not include shipping, which depends on where you live. EauDePrice may earn a commission from store links. It never changes the order.
           </p>
         </section>
       )}
@@ -117,13 +156,20 @@ async function Fragrance({ params, searchParams }: Props) {
       <div className="flex flex-wrap gap-x-16 gap-y-12 max-md:pb-16">
         {selected && (
           <Suspense fallback={<div className="h-80 min-w-0 flex-[2_1_480px]" />}>
-            <History slug={slug} offer={selected.offers[0]} now={loadedAt} />
+            <History slug={slug} offer={selected.offers[0]} now={now} />
           </Suspense>
         )}
         {fragrance.parfumo_url && <Notes name={fragrance.name} url={fragrance.parfumo_url} />}
       </div>
     </>
   );
+}
+
+function liveStatus(live: LiveOffers | null): string {
+  if (!live) return "Checking more stores for live prices.";
+  if (live.failed_stores.length === 0) return "";
+  const names = new Intl.ListFormat("en-US").format(live.failed_stores);
+  return `No answer from ${names} just now, so a lower price may exist there.`;
 }
 
 /** The notes stay on Parfumo, because we have no permission to copy them. */
@@ -153,9 +199,12 @@ async function History({ slug, offer, now }: { slug: string; offer: Offer; now: 
   if (steps.length === 0) return null;
   return (
     <section className="min-w-0 flex-[2_1_480px] max-md:basis-full">
-      <h2 className="mb-5 text-xl">
-        Lowest price for {sizeLabel(offer).toLowerCase()}, last {HISTORY_DAYS} days
+      <h2 className="mb-1 text-xl">
+        Lowest price for a {sizeLabel(offer)}, last {HISTORY_DAYS} days
       </h2>
+      <p className="mb-5 text-sm text-muted">
+        Stores with live prices are not in this graph, because their prices may not be stored.
+      </p>
       <PriceChart steps={steps} currency={history.currency} now={now} days={HISTORY_DAYS} />
     </section>
   );

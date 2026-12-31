@@ -24,6 +24,8 @@ brands -< fragrances -< variants -< listings -< price_history
                                     retailers
 ```
 
+A fragrance can also belong to a **line** of its brand, such as La Collection Privée. [looks.md](looks.md) explains lines.
+
 `-<` means "one to many". Dior Sauvage EDT is one **fragrance**. The 100 ml bottle and the 100 ml tester are two **variants**. Each shop selling one of them has a **listing**, with the current price. Each past price is a row in **price_history**, with its shipping cost.
 
 **Why.** This is *normalization*: each fact is stored once. If the brand name were copied onto every listing, fixing a typo would mean changing thousands of rows, and missing one would leave the data disagreeing with itself.
@@ -36,7 +38,7 @@ brands -< fragrances -< variants -< listings -< price_history
 - **The database refuses bad data.** Rules such as "a price is above zero" and "a link starts with http" are constraints in Postgres, not only checks in Python. A bug in any program still cannot save a broken row. The link rule is also a security rule: it stops a poisoned feed from planting a `javascript:` link.
 - **`price_history` only grows.** Rows are added when a price or the stock changes, and never edited.
 - **Scent notes are not stored.** Each fragrance links to its page on Parfumo instead, because Parfumo gives no permission to copy its data. Being able to read a page does not mean you may republish it.
-- **The price graph is worked out from `price_history`.** The rows record *changes*, not one price per day. To draw the lowest price, the server walks through the changes of all stores in time order, remembers each store's latest total, and writes a point whenever the lowest one moves. If nobody has stock, the line has a gap. The code is in `services/price_history.py`.
+- **The price graph is worked out from `price_history`.** The rows record *changes*, not one price per day. To draw the lowest price, the server walks through the changes of all stores in time order, remembers each store's latest price, and writes a point whenever the lowest one moves. If nobody has stock, the line has a gap. The code is in `services/price_history.py`.
 - **`listings` repeats the latest price on purpose.** It could be looked up in the history, but nearly every page needs it. Storing it twice trades a little duplication for much faster reads. This is called *denormalization*.
 
 > *Interview: how do you stop an import from creating duplicates?* `(retailer_id, external_id)` is unique, so a second insert of the same product fails or becomes an update.
@@ -55,7 +57,7 @@ The last one is special. A normal index is sorted from the first letter, so it c
 
 **Cost.** Every index must be updated on each write and takes disk space, so only add one for a question you really ask.
 
-**Good to know.** With only 26 fragrances, Postgres will often ignore these indexes, because reading a tiny table whole is faster. To see its plan, put `EXPLAIN ANALYZE` in front of a query.
+**Good to know.** With only 28 fragrances, Postgres will often ignore these indexes, because reading a tiny table whole is faster. To see its plan, put `EXPLAIN ANALYZE` in front of a query.
 
 ## 4. The list page avoids the N+1 problem
 

@@ -48,7 +48,8 @@ CONCENTRATIONS = [
 OTHER_PRODUCT = re.compile(
     r"\b(sets?|pcs?|pieces?|pack|lot|bundle|after ?shave|balm|deodorant|lotion|cream|gel|soap|"
     r"shampoo|powder|candle|refills?|refillable|mist|body|hair|unboxed|damaged|dented|used|"
-    r"partial|vintage|old formula|empty|dupe|inspired|type|impression|oil)\b|\+|\b\d+ ?x ?\d"
+    r"no box|without box|partial|vintage|old formula|empty|dupe|inspired|type|impression|"
+    r"oil)\b|\+|\b\d+ ?x ?\d"
 )
 TESTER = re.compile(r"\b(testers?|tstr)\b")
 DECANT = re.compile(r"\b(decants?|samples?|vials?)\b")
@@ -61,9 +62,16 @@ NOISE = {
     "box", "nib", "brand", "sealed", "authentic", "genuine", "fragrance", "fragrances", "cologne",
     "perfume", "men", "mens", "man", "women", "womens", "woman", "him", "her", "unisex", "ladies",
     "fl", "with", "cap", "no", "tester", "testers", "tstr", "decant", "decants", "sample", "vial",
-    "samples", "vials", "size", "full", "mini", "miniature", "travel",
+    "samples", "vials", "size", "full", "mini", "miniature", "travel", "retail", "regular",
+    "boxed", "bottle", "bottles",
 }
 # fmt: on
+# "Sauvage Cologne by Christian Dior" is plain Sauvage, because many US stores add "cologne" to
+# anything for men. "Aventus Cologne Eau de Parfum" is another fragrance than Aventus. Only the
+# first pattern is safe, and never for Creed, which sells both.
+PLAIN_COLOGNE = re.compile(r"\bcologne (by|for men by)\b")
+COLOGNE_IS_A_NAME = {"creed"}
+
 # Words that may or may not matter. "Acqua di Gio Pour Homme" is plain Acqua di Gio, but
 # "Light Blue Pour Homme" is another fragrance than Light Blue. A person decides.
 UNSURE = {"pour", "homme", "femme", "classic", "original", "signature", "edition", "limited"}
@@ -92,6 +100,10 @@ class Matcher:
                 words = frozenset(name.split())
                 self._not_noise[brand] |= words
             self._by_brand[brand].append((words, fragrance))
+
+    def brand_in(self, text: str) -> str | None:
+        """The one brand of ours that this text names. None when there is no brand, or several."""
+        return self._find_brand_in(_clean(text))
 
     def match(self, title: str, brand: str | None = None) -> Match | None:
         text = _clean(title)
@@ -123,6 +135,10 @@ class Matcher:
         extra = next(extra for extra, _ in same_name if len(extra) == fewest)
         candidates = [f for left, f in same_name if len(left) == fewest]
 
+        if "cologne" in text.split() and (
+            brand_key in COLOGNE_IS_A_NAME or not PLAIN_COLOGNE.search(text)
+        ):
+            extra |= {"cologne"}
         doubt = f"extra words in the title: {', '.join(sorted(extra))}" if extra else None
         if concentration is None:
             doubt = "the title does not say EDT, EDP or parfum"

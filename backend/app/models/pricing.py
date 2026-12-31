@@ -47,7 +47,7 @@ class Listing(CreatedAt, Base):
     url: Mapped[str] = mapped_column(Text)
     # Whole cents, because floats cannot store most decimal prices exactly.
     current_price_cents: Mapped[int]
-    # 0 means free shipping. NULL means the source did not say.
+    # 0 means free shipping. NULL means the source did not say. Stored, but not shown.
     shipping_cents: Mapped[int | None]
     currency: Mapped[str] = mapped_column(String(3))
     in_stock: Mapped[bool]
