@@ -23,15 +23,16 @@ export function describe(fragrance: FragranceSummary): string {
     .join(", ");
 }
 
-const KINDS: Record<Offer["kind"], string | null> = {
-  bottle: null,
-  tester: "Tester",
-  decant: "Decant",
-  gift_set: "Gift set",
+const KINDS: Record<Offer["kind"], string> = {
+  bottle: "bottle",
+  tester: "tester",
+  decant: "decant",
+  gift_set: "gift set",
 };
 
+/** "5 ml decant". Always names the kind, so a small decant never looks like a cheap bottle. */
 export function sizeLabel(offer: Pick<Offer, "kind" | "size_ml">): string {
-  return [KINDS[offer.kind], `${offer.size_ml} ml`].filter(Boolean).join(", ");
+  return `${offer.size_ml} ml ${KINDS[offer.kind]}`;
 }
 
 export function shippingLabel(offer: Offer): string {

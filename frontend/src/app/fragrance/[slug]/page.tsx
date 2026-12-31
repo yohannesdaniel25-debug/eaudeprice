@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Bottle } from "@/components/bottle";
 import { OfferTable } from "@/components/offer-table";
 import { PriceChart } from "@/components/price-chart";
+import { SizeSelect } from "@/components/size-select";
 import { StoreLink } from "@/components/store-link";
 import {
   type FragranceDetail,
@@ -18,7 +18,7 @@ import {
 } from "@/lib/api";
 import { toSteps } from "@/lib/chart";
 import { describe, money, sizeLabel } from "@/lib/format";
-import { bestOffer, defaultGroup, groupOffers, mergeOffers } from "@/lib/offers";
+import { bestOffer, defaultGroup, groupOffers, mergeOffers, sizeSections } from "@/lib/offers";
 
 type Props = PageProps<"/fragrance/[slug]">;
 
@@ -79,21 +79,6 @@ function Prices({ fragrance, size, now, live }: PricesProps & { live: LiveOffers
           <h1 className="text-[clamp(36px,5.4vw,72px)] leading-none tracking-[-0.03em] wrap-anywhere">
             {fragrance.name}
           </h1>
-          {selected && (
-            <nav aria-label="Sizes" className="mt-6 flex flex-wrap gap-2">
-              {groups.map(({ key, offers }) => (
-                <Link
-                  key={key}
-                  href={`/fragrance/${slug}?size=${key}`}
-                  scroll={false}
-                  aria-current={key === selected.key ? "true" : undefined}
-                  className="flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-[15px] aria-[current]:border-ink aria-[current]:bg-ink aria-[current]:text-bg"
-                >
-                  {sizeLabel(offers[0])}
-                </Link>
-              ))}
-            </nav>
-          )}
           <div className="mt-6 flex flex-wrap items-end gap-x-10 gap-y-4 border-t-2 border-ink pt-5">
             {best ? (
               <>
@@ -136,7 +121,14 @@ function Prices({ fragrance, size, now, live }: PricesProps & { live: LiveOffers
       </p>
       {selected && (
         <section className="mb-12">
-          <h2 className="mb-2 text-2xl">Stores</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <h2 className="text-2xl">Stores</h2>
+            <SizeSelect
+              path={`/fragrance/${slug}`}
+              sections={sizeSections(groups)}
+              selected={selected.key}
+            />
+          </div>
           <OfferTable offers={selected.offers} best={best} now={now} />
           <p className="mt-3 text-sm text-muted">
             EauDePrice may earn a commission from store links. It never changes the order.
@@ -191,7 +183,7 @@ async function History({ slug, offer, now }: { slug: string; offer: Offer; now: 
   return (
     <section className="min-w-0 flex-[2_1_480px] max-md:basis-full">
       <h2 className="mb-1 text-xl">
-        Lowest price for {sizeLabel(offer).toLowerCase()}, last {HISTORY_DAYS} days
+        Lowest price for a {sizeLabel(offer)}, last {HISTORY_DAYS} days
       </h2>
       <p className="mb-5 text-sm text-muted">
         Stores with live prices are not in this graph, because their prices may not be stored.

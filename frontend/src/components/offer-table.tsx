@@ -1,5 +1,5 @@
 import type { Offer } from "@/lib/api";
-import { money, shippingLabel, timeAgo } from "@/lib/format";
+import { money, shippingLabel, sizeLabel, timeAgo } from "@/lib/format";
 
 import { StoreLink } from "./store-link";
 
@@ -15,7 +15,7 @@ export function OfferTable({ offers, best, now }: Props) {
             <th scope="col" className="pl-3">
               Store
             </th>
-            <th scope="col">Bottle</th>
+            <th scope="col">Price</th>
             <th scope="col">Shipping</th>
             <th scope="col">Total</th>
             <th scope="col">Per ml</th>
@@ -46,6 +46,11 @@ export function OfferTable({ offers, best, now }: Props) {
   );
 }
 
+/** On every row, so the price is never read without the size it belongs to. */
+function Size({ offer }: { offer: Offer }) {
+  return <span className="block text-[13px] font-normal text-muted">{sizeLabel(offer)}</span>;
+}
+
 function TableRow({ offer, isBest, now }: { offer: Offer; isBest: boolean; now: number }) {
   const checked = <td className="text-muted">{timeAgo(offer.last_checked_at, now)}</td>;
   if (!offer.in_stock) {
@@ -53,6 +58,7 @@ function TableRow({ offer, isBest, now }: { offer: Offer; isBest: boolean; now: 
       <tr className="text-muted *:h-16 *:border-b *:border-line *:pr-3">
         <th scope="row" className="pl-3">
           {offer.retailer}
+          <Size offer={offer} />
         </th>
         <td />
         <td />
@@ -67,6 +73,7 @@ function TableRow({ offer, isBest, now }: { offer: Offer; isBest: boolean; now: 
     <tr className={`*:h-16 *:border-b *:border-line *:pr-3 ${isBest ? "bg-tint" : ""}`}>
       <th scope="row" className="pl-3">
         {offer.retailer}
+        <Size offer={offer} />
       </th>
       <td>{money(offer.price_cents, offer.currency)}</td>
       <td>{shippingLabel(offer)}</td>
@@ -94,6 +101,7 @@ function PhoneRow({ offer, now }: { offer: Offer; now: number }) {
       <div className={`${layout} text-muted`}>
         <span className="flex-1">
           <span className="block font-bold">{offer.retailer}</span>
+          <Size offer={offer} />
           {checked}
         </span>
         <span>Out of stock</span>
@@ -104,6 +112,7 @@ function PhoneRow({ offer, now }: { offer: Offer; now: number }) {
     <a href={offer.url} rel="sponsored noopener" className={layout}>
       <span className="flex-1">
         <span className="block font-bold">{offer.retailer}</span>
+        <Size offer={offer} />
         <span className="block text-[13px] text-muted">{phoneDetails(offer)}</span>
         {checked}
       </span>

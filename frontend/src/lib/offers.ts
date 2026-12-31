@@ -1,4 +1,7 @@
+import type { SizeSection } from "@/components/size-select";
+
 import type { Offer } from "./api";
+import { money, sizeLabel } from "./format";
 
 export type OfferGroup = { key: string; offers: Offer[] };
 
@@ -42,4 +45,25 @@ export function defaultGroup(groups: OfferGroup[]): OfferGroup | undefined {
   const candidates = bottles.length > 0 ? bottles : priced;
   const total = (group: OfferGroup) => bestOffer(group.offers)!.total_cents;
   return candidates.toSorted((a, b) => total(a) - total(b))[0] ?? groups[0];
+}
+
+const SECTIONS: [Offer["kind"], string][] = [
+  ["bottle", "Bottles"],
+  ["tester", "Testers"],
+  ["decant", "Decants"],
+  ["gift_set", "Gift sets"],
+];
+
+/** The choices of the size menu: "5 ml decant, from $20.00". */
+export function sizeSections(groups: OfferGroup[]): SizeSection[] {
+  return SECTIONS.map(([kind, title]) => ({
+    title,
+    options: groups
+      .filter((group) => group.offers[0].kind === kind)
+      .map(({ key, offers }) => {
+        const best = bestOffer(offers);
+        const price = best ? `from ${money(best.total_cents, best.currency)}` : "out of stock";
+        return { key, label: `${sizeLabel(offers[0])}, ${price}` };
+      }),
+  })).filter((section) => section.options.length > 0);
 }
