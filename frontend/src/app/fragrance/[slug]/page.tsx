@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -75,7 +76,17 @@ function Prices({ fragrance, size, now, live }: PricesProps & { live: LiveOffers
       <div className="flex flex-wrap items-center gap-x-16 gap-y-8 py-10">
         <Bottle className="hidden w-44 md:block" />
         <div className="min-w-0 flex-1 basis-80">
-          <p className="mb-2 text-[17px] text-muted">{describe(fragrance)}</p>
+          <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[17px] text-muted">
+            <Link
+              href={`/brand/${fragrance.brand.slug}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-control border border-muted bg-surface px-4 font-semibold text-ink hover:border-accent hover:text-accent"
+            >
+              {fragrance.brand.name}
+              <span className="sr-only">, see all fragrances</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+            {describe(fragrance)}
+          </p>
           <h1 className="text-[clamp(36px,5.4vw,72px)] leading-none tracking-[-0.03em] wrap-anywhere">
             {fragrance.name}
           </h1>

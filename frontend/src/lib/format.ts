@@ -12,13 +12,9 @@ const CONCENTRATIONS: Record<FragranceSummary["concentration"], string | null> =
   other: null,
 };
 
-/** "Dior, eau de toilette, 2015", leaving out whatever is unknown. */
+/** "eau de toilette, 2015", leaving out whatever is unknown. */
 export function describe(fragrance: FragranceSummary): string {
-  return [
-    fragrance.brand.name,
-    CONCENTRATIONS[fragrance.concentration],
-    fragrance.release_year,
-  ]
+  return [CONCENTRATIONS[fragrance.concentration], fragrance.release_year]
     .filter(Boolean)
     .join(", ");
 }

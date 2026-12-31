@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { FragranceList, PAGE_SIZE } from "@/components/fragrance-list";
 import { SearchForm } from "@/components/search-form";
-import { type FragranceSummary, listFragrances } from "@/lib/api";
-import { money } from "@/lib/format";
-
-const PAGE_SIZE = 24;
+import { listFragrances } from "@/lib/api";
+import { first, pageNumber } from "@/lib/params";
 
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
@@ -24,17 +23,12 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
 async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const params = await searchParams;
   const q = first(params.q)?.trim().slice(0, 100) || undefined;
-  const brand = first(params.brand);
-  const page = Math.min(Math.max(1, Number.parseInt(first(params.page) ?? "1", 10) || 1), 1000);
+  const page = pageNumber(params.page);
 
   const { items, total } = await listFragrances({
     q,
-    brand,
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
-  });
-  const pageLink = (target: number) => ({
-    query: { ...(q && { q }), ...(brand && { brand }), page: target },
   });
 
   return (
@@ -43,7 +37,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       <p className="mt-8 mb-2 text-[15px] text-muted">
         {total} {total === 1 ? "fragrance" : "fragrances"}. Each shows its cheapest store,
         before shipping.
-        {(q || brand) && (
+        {q && (
           <>
             {" "}
             <Link href="/" className="text-ink underline">
@@ -57,67 +51,13 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           Nothing matches. Check the spelling, or try only the brand.
         </p>
       ) : (
-        <>
-          <div aria-hidden="true" className={`hidden h-11 text-[15px] font-semibold ${COLUMNS}`}>
-            <span>Fragrance</span>
-            <span>Size</span>
-            <span>Sold by</span>
-            <span className="text-right">Price</span>
-          </div>
-          <ul className="border-t-2 border-ink">
-            {items.map((fragrance) => (
-              <Row key={fragrance.slug} fragrance={fragrance} />
-            ))}
-          </ul>
-        </>
-      )}
-      {total > PAGE_SIZE && (
-        <nav aria-label="Pages" className="flex justify-between py-6 font-semibold">
-          {page > 1 ? <Link href={pageLink(page - 1)}>Previous</Link> : <span />}
-          {page * PAGE_SIZE < total && <Link href={pageLink(page + 1)}>Next</Link>}
-        </nav>
+        <FragranceList
+          items={items}
+          total={total}
+          page={page}
+          pageLink={(target) => `/?${new URLSearchParams({ ...(q && { q }), page: `${target}` })}`}
+        />
       )}
     </>
   );
-}
-
-const COLUMNS = "md:grid md:grid-cols-[46fr_16fr_20fr_18fr] md:items-center md:gap-3";
-
-/** Only what helps you choose. The other sizes are on the fragrance page. */
-function Row({ fragrance }: { fragrance: FragranceSummary }) {
-  const best = fragrance.best_price;
-  return (
-    <li className="border-b border-line">
-      <Link
-        href={`/fragrance/${fragrance.slug}`}
-        className={`flex min-h-22 items-center gap-4 py-3 hover:text-accent ${COLUMNS}`}
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block text-lg font-bold md:text-xl">{fragrance.name}</span>
-          <span className="block text-[15px] text-muted">{fragrance.brand.name}</span>
-          {best && (
-            <span className="block text-[15px] md:hidden">
-              {best.size_ml} ml at {best.retailer}
-            </span>
-          )}
-        </span>
-        {best ? (
-          <>
-            <span className="hidden text-[17px] md:block">{best.size_ml} ml</span>
-            <span className="hidden text-[17px] md:block">{best.retailer}</span>
-            <span className="text-right text-2xl font-bold md:text-[28px]">
-              {money(best.price_cents, best.currency)}
-            </span>
-          </>
-        ) : (
-          <span className="text-right text-[15px] text-muted md:col-span-3">No price yet</span>
-        )}
-      </Link>
-    </li>
-  );
-}
-
-/** A URL can repeat a parameter (?q=a&q=b). Only the first one counts. */
-function first(value: string | string[] | undefined): string | undefined {
-  return (Array.isArray(value) ? value[0] : value) || undefined;
 }
