@@ -115,12 +115,11 @@ def test_only_certain_matches_are_shown(
 
     offers = get(client, sauvage)["offers"]
 
-    assert [(o["kind"], o["size_ml"], o["total_cents"], o["in_stock"]) for o in offers] == [
+    assert [(o["kind"], o["size_ml"], o["price_cents"], o["in_stock"]) for o in offers] == [
         ("bottle", 100, 9999, True),
         ("decant", 5, 1399, True),
         ("tester", 100, 8999, False),
     ]
-    assert offers[0]["shipping_cents"] is None
     # The size is selected, and Shopify's own parameter is still there.
     assert offers[0]["url"] == f"https://{VENBA}/products/item?shclid=abc&variant=1"
 

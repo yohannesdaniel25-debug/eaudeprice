@@ -55,7 +55,7 @@ Creed sells both Aventus and Aventus Cologne. The matcher used to treat them as 
 
 ## Known limits
 
-- **Shipping is not known.** These stores only show it at checkout. A store that looks cheapest may not be after shipping, and the page says so.
+- **Shipping is not compared.** It depends on where the buyer lives, so every price on the site is without it. A store that looks cheapest may not be after shipping, and the page says so.
 - **The search page does not count live prices.** Its "lowest price" comes from saved prices only.
 - **Each store gets one search with 10 products.** A store with many versions of one name may have the right one further down.
 

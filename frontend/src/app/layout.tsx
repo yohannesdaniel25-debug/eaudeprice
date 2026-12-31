@@ -16,7 +16,7 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   title: { default: "EauDePrice", template: "%s | EauDePrice" },
-  description: "Find the cheapest price for a fragrance across stores, with shipping included.",
+  description: "Find the cheapest price for a fragrance across stores.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

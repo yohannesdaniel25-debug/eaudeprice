@@ -187,8 +187,6 @@ def _pick_offers(
             size_ml=size_ml,
             kind=match.kind,
             price_cents=variant.price_cents,
-            shipping_cents=None,  # Shopify only tells it at checkout.
-            total_cents=variant.price_cents,
             price_per_ml_cents=round(variant.price_cents / size_ml, 2),
             currency=variant.currency,
             in_stock=variant.in_stock,
@@ -202,4 +200,4 @@ def _pick_offers(
 
 
 def _rank(offer: OfferOut) -> tuple[bool, int]:
-    return not offer.in_stock, offer.total_cents
+    return not offer.in_stock, offer.price_cents

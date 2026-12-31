@@ -41,8 +41,8 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     <>
       <SearchForm key={q} defaultValue={q} large />
       <p className="mt-8 mb-2 text-[15px] text-muted">
-        {total} {total === 1 ? "fragrance" : "fragrances"}. Each shows its cheapest store, with shipping
-        included.
+        {total} {total === 1 ? "fragrance" : "fragrances"}. Each shows its cheapest store,
+        before shipping.
         {(q || brand) && (
           <>
             {" "}
@@ -106,7 +106,7 @@ function Row({ fragrance }: { fragrance: FragranceSummary }) {
             <span className="hidden text-[17px] md:block">{best.size_ml} ml</span>
             <span className="hidden text-[17px] md:block">{best.retailer}</span>
             <span className="text-right text-2xl font-bold md:text-[28px]">
-              {money(best.total_cents, best.currency)}
+              {money(best.price_cents, best.currency)}
             </span>
           </>
         ) : (

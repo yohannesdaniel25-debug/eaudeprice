@@ -35,12 +35,6 @@ export function sizeLabel(offer: Pick<Offer, "kind" | "size_ml">): string {
   return `${offer.size_ml} ml ${KINDS[offer.kind]}`;
 }
 
-export function shippingLabel(offer: Offer): string {
-  if (offer.shipping_cents === null) return "Not known";
-  if (offer.shipping_cents === 0) return "Free";
-  return money(offer.shipping_cents, offer.currency);
-}
-
 export function timeAgo(date: string, now: number): string {
   const minutes = Math.max(0, Math.floor((now - Date.parse(date)) / 60_000));
   if (minutes < 1) return "just now";

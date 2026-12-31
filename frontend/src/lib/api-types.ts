@@ -137,11 +137,11 @@ export interface components {
          * BestPriceOut
          * @description The lowest price to own a full bottle, in stock and checked recently.
          *
-         *     This is the actual price with shipping, not the price per ml, so it is often a small size.
+         *     This is the price of the item, not the price per ml, so it is often a small size.
          */
         BestPriceOut: {
-            /** Total Cents */
-            total_cents: number;
+            /** Price Cents */
+            price_cents: number;
             /** Retailer */
             retailer: string;
             /** Size Ml */
@@ -237,10 +237,6 @@ export interface components {
             kind: components["schemas"]["VariantKind"];
             /** Price Cents */
             price_cents: number;
-            /** Shipping Cents */
-            shipping_cents: number | null;
-            /** Total Cents */
-            total_cents: number;
             /** Price Per Ml Cents */
             price_per_ml_cents: number;
             /** Currency */
@@ -273,7 +269,7 @@ export interface components {
         };
         /**
          * PricePoint
-         * @description The lowest total from this moment until the next point.
+         * @description The lowest price from this moment until the next point.
          */
         PricePoint: {
             /**
@@ -281,8 +277,8 @@ export interface components {
              * Format: date-time
              */
             at: string;
-            /** Total Cents */
-            total_cents: number | null;
+            /** Price Cents */
+            price_cents: number | null;
         };
         /** Readiness */
         Readiness: {

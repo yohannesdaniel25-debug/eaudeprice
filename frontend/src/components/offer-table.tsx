@@ -1,5 +1,5 @@
 import type { Offer } from "@/lib/api";
-import { money, shippingLabel, sizeLabel, timeAgo } from "@/lib/format";
+import { money, sizeLabel, timeAgo } from "@/lib/format";
 
 import { StoreLink } from "./store-link";
 
@@ -16,8 +16,6 @@ export function OfferTable({ offers, best, now }: Props) {
               Store
             </th>
             <th scope="col">Price</th>
-            <th scope="col">Shipping</th>
-            <th scope="col">Total</th>
             <th scope="col">Per ml</th>
             <th scope="col">Checked</th>
             <th scope="col">
@@ -60,8 +58,6 @@ function TableRow({ offer, isBest, now }: { offer: Offer; isBest: boolean; now: 
           {offer.retailer}
           <Size offer={offer} />
         </th>
-        <td />
-        <td />
         <td>Out of stock</td>
         <td />
         {checked}
@@ -75,9 +71,7 @@ function TableRow({ offer, isBest, now }: { offer: Offer; isBest: boolean; now: 
         {offer.retailer}
         <Size offer={offer} />
       </th>
-      <td>{money(offer.price_cents, offer.currency)}</td>
-      <td>{shippingLabel(offer)}</td>
-      <td className="text-xl font-bold">{money(offer.total_cents, offer.currency)}</td>
+      <td className="text-xl font-bold">{money(offer.price_cents, offer.currency)}</td>
       <td>{money(offer.price_per_ml_cents, offer.currency)}</td>
       {checked}
       <td>
@@ -113,16 +107,10 @@ function PhoneRow({ offer, now }: { offer: Offer; now: number }) {
       <span className="flex-1">
         <span className="block font-bold">{offer.retailer}</span>
         <Size offer={offer} />
-        <span className="block text-[13px] text-muted">{phoneDetails(offer)}</span>
+        <span className="block text-[13px] text-muted">{money(offer.price_per_ml_cents, offer.currency)} per ml</span>
         {checked}
       </span>
-      <span className="text-xl font-bold">{money(offer.total_cents, offer.currency)}</span>
+      <span className="text-xl font-bold">{money(offer.price_cents, offer.currency)}</span>
     </a>
   );
-}
-
-function phoneDetails(offer: Offer): string {
-  const perMl = `${money(offer.price_per_ml_cents, offer.currency)} per ml`;
-  if (offer.shipping_cents === null) return `${perMl}, shipping not known`;
-  return `${perMl}, with ${offer.shipping_cents === 0 ? "free " : ""}shipping`;
 }

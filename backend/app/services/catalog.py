@@ -31,9 +31,9 @@ from app.schemas.catalog import (
 # rates, so every comparison stays inside one currency for now.
 DEFAULT_CURRENCY = "USD"
 
-# What the buyer pays. Unknown shipping counts as 0 here, and the site says it is unknown.
-total_cents = Listing.current_price_cents + func.coalesce(Listing.shipping_cents, 0)
-price_per_ml = total_cents / Variant.size_ml
+# Shipping is left out on purpose. It depends on where the buyer lives, which we do not know.
+price_cents = Listing.current_price_cents
+price_per_ml = price_cents / Variant.size_ml
 
 
 class FragranceSort(StrEnum):
@@ -106,10 +106,10 @@ def get_fragrance(session: Session, slug: str) -> FragranceDetail | None:
 def list_offers(session: Session, fragrance_id: int) -> list[OfferOut]:
     """Every recently checked offer: in stock first, then cheapest per ml.
 
-    Within one size, cheapest per ml and lowest total are the same order.
+    Within one size, cheapest per ml and lowest price are the same order.
     """
     rows = session.execute(
-        select(Listing, Variant, Retailer.name, total_cents, price_per_ml)
+        select(Listing, Variant, Retailer.name, price_per_ml)
         .join(Listing.variant)
         .join(Listing.retailer)
         .where(
@@ -127,14 +127,12 @@ def list_offers(session: Session, fragrance_id: int) -> list[OfferOut]:
             size_ml=float(variant.size_ml),
             kind=variant.kind,
             price_cents=listing.current_price_cents,
-            shipping_cents=listing.shipping_cents,
-            total_cents=total,
             price_per_ml_cents=round(float(per_ml), 2),
             currency=listing.currency,
             in_stock=listing.in_stock,
             last_checked_at=listing.last_checked_at,
         )
-        for listing, variant, retailer, total, per_ml in rows
+        for listing, variant, retailer, per_ml in rows
     ]
 
 
@@ -150,7 +148,7 @@ def best_prices(session: Session, fragrance_ids: Sequence[int]) -> dict[int, Bes
     query = (
         select(
             Variant.fragrance_id,
-            total_cents,
+            price_cents,
             Listing.currency,
             Variant.size_ml,
             Retailer.name,
@@ -166,16 +164,16 @@ def best_prices(session: Session, fragrance_ids: Sequence[int]) -> dict[int, Bes
         )
         .ext(distinct_on(Variant.fragrance_id))
         # At equal prices, the lower price per ml is the bigger bottle.
-        .order_by(Variant.fragrance_id, total_cents, price_per_ml, Listing.id)
+        .order_by(Variant.fragrance_id, price_cents, price_per_ml, Listing.id)
     )
     return {
         fragrance_id: BestPriceOut(
-            total_cents=total,
+            price_cents=price,
             retailer=retailer,
             size_ml=float(size_ml),
             currency=currency,
         )
-        for fragrance_id, total, currency, size_ml, retailer in session.execute(query)
+        for fragrance_id, price, currency, size_ml, retailer in session.execute(query)
     }
 
 

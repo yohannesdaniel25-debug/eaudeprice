@@ -1,6 +1,6 @@
 # EauDePrice
 
-Find the cheapest price for a fragrance across stores, with shipping included.
+Find the cheapest price for a fragrance across stores.
 
 **Status:** the foundation is in place. You can search and open fragrances. The 26 starter fragrances are real products, but their years were typed in by hand and not checked against a source. Prices from 8 real stores are looked up live when you open a fragrance. The three Demo Shops and their prices are made up, and get replaced when real stores are connected to the hourly price refresher, which waits for a CJ account.
 

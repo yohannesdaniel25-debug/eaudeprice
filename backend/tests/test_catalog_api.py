@@ -45,27 +45,26 @@ def test_best_price_only_counts_fresh_full_bottles_in_stock_in_usd(
     best = client.get(f"/api/v1/fragrances/{aventus.slug}").json()["best_price"]
 
     assert best == {
-        "total_cents": 30000,
+        "price_cents": 30000,
         "retailer": cheapest.retailer.name,
         "size_ml": 100.0,
         "currency": "USD",
     }
 
 
-def test_best_price_is_the_lowest_total_and_not_the_lowest_per_ml(
+def test_best_price_is_the_lowest_price_and_not_the_lowest_per_ml(
     client: TestClient, session: Session
 ) -> None:
     fragrance = add_fragrance(session, "Dior", "Sauvage")
     add_offer(session, fragrance, price_cents=12000, size_ml="100")  # 120 cents per ml
     add_offer(session, fragrance, price_cents=9000, size_ml="60")  # 150 cents per ml
-    add_offer(session, fragrance, price_cents=8900, size_ml="60", shipping_cents=500)
 
     item = client.get("/api/v1/fragrances").json()["items"][0]
 
-    assert (item["best_price"]["total_cents"], item["best_price"]["size_ml"]) == (9000, 60)
+    assert (item["best_price"]["price_cents"], item["best_price"]["size_ml"]) == (9000, 60)
 
 
-def test_shipping_counts_towards_the_ranking(client: TestClient, session: Session) -> None:
+def test_shipping_does_not_change_the_ranking(client: TestClient, session: Session) -> None:
     fragrance = add_fragrance(session, "Dior", "Sauvage")
     add_offer(session, fragrance, price_cents=9900, shipping_cents=1000)
     add_offer(session, fragrance, price_cents=10000, shipping_cents=0)
@@ -73,11 +72,7 @@ def test_shipping_counts_towards_the_ranking(client: TestClient, session: Sessio
 
     offers = client.get(f"/api/v1/fragrances/{fragrance.slug}").json()["offers"]
 
-    assert [(o["total_cents"], o["shipping_cents"]) for o in offers] == [
-        (10000, 0),
-        (10900, 1000),
-        (12000, None),
-    ]
+    assert [o["price_cents"] for o in offers] == [9900, 10000, 12000]
 
 
 def test_fragrance_without_offers_has_no_best_price(client: TestClient, session: Session) -> None:
@@ -97,7 +92,7 @@ def test_offers_not_checked_for_48_hours_are_left_out(client: TestClient, sessio
 
     offers = client.get(f"/api/v1/fragrances/{fragrance.slug}").json()["offers"]
 
-    assert [o["total_cents"] for o in offers] == [200]
+    assert [o["price_cents"] for o in offers] == [200]
 
 
 def test_search_matches_words_across_name_and_brand(client: TestClient, session: Session) -> None:

@@ -15,7 +15,7 @@ def day(n: int) -> datetime:
 
 
 def steps(*changes: tuple[datetime, int, int | None]) -> list[tuple[int, int | None]]:
-    return [(p.at.day, p.total_cents) for p in lowest_over_time(changes, START)]
+    return [(p.at.day, p.price_cents) for p in lowest_over_time(changes, START)]
 
 
 def test_follows_the_cheapest_shop_and_skips_changes_that_do_not_matter() -> None:
@@ -39,7 +39,7 @@ def test_has_a_gap_while_nobody_has_stock() -> None:
     ]
 
 
-def test_api_adds_shipping_and_ends_at_the_price_on_the_page(
+def test_api_leaves_out_shipping_and_ends_at_the_price_on_the_page(
     client: TestClient, session: Session
 ) -> None:
     fragrance = add_fragrance(session, "Dior", "Sauvage")
@@ -65,5 +65,5 @@ def test_api_adds_shipping_and_ends_at_the_price_on_the_page(
     points = client.get(f"{url}/price-history", params={"size_ml": 100}).json()["points"]
 
     # The abandoned shop counts only until it was last checked.
-    assert [p["total_cents"] for p in points] == [100, 9500]
+    assert [p["price_cents"] for p in points] == [100, 9000]
     assert client.get(url).json()["best_price"]["size_ml"] == 60

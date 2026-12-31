@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { name, brand } = found.fragrance;
   return {
     title: `${name} by ${brand.name}`,
-    description: `Compare prices for ${name} by ${brand.name}, with shipping included.`,
+    description: `Compare prices for ${name} by ${brand.name} across stores.`,
   };
 }
 
@@ -84,7 +84,7 @@ function Prices({ fragrance, size, now, live }: PricesProps & { live: LiveOffers
               <>
                 <p>
                   <span className="block text-[clamp(56px,7vw,88px)] leading-[0.95] font-bold tracking-[-0.04em]">
-                    {money(best.total_cents, best.currency)}
+                    {money(best.price_cents, best.currency)}
                   </span>
                   <span className="mt-2 block text-muted">
                     {sizeLabel(best)}, {money(best.price_per_ml_cents, best.currency)} per ml
@@ -92,10 +92,7 @@ function Prices({ fragrance, size, now, live }: PricesProps & { live: LiveOffers
                 </p>
                 <div className="flex flex-col items-start gap-3">
                   <p className="max-w-[34ch] text-[17px]">
-                    Cheapest today at {best.retailer}
-                    {best.shipping_cents === null
-                      ? ", before shipping. This store shows shipping at checkout."
-                      : ", with shipping."}
+                    Cheapest today at {best.retailer}, before shipping.
                   </p>
                   {/* On phones the button stays in reach at the bottom of the screen. */}
                   <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:border-t max-md:border-line max-md:bg-bg max-md:p-3">
@@ -131,7 +128,7 @@ function Prices({ fragrance, size, now, live }: PricesProps & { live: LiveOffers
           </div>
           <OfferTable offers={selected.offers} best={best} now={now} />
           <p className="mt-3 text-sm text-muted">
-            EauDePrice may earn a commission from store links. It never changes the order.
+            Prices do not include shipping, which depends on where you live. EauDePrice may earn a commission from store links. It never changes the order.
           </p>
         </section>
       )}

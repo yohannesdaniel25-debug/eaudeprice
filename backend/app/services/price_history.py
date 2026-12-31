@@ -4,14 +4,14 @@ from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Fragrance, Listing, PriceHistory, Variant, VariantKind
 from app.schemas.catalog import PriceHistoryOut, PricePoint
 from app.services.catalog import DEFAULT_CURRENCY, stale_cutoff
 
-# (when, listing id, total with shipping). None means the listing had nothing to sell.
+# (when, listing id, price). None means the listing had nothing to sell.
 Change = tuple[datetime, int, int | None]
 
 
@@ -33,12 +33,12 @@ def get_price_history(
         select(
             PriceHistory.observed_at,
             PriceHistory.listing_id,
-            PriceHistory.price_cents + func.coalesce(PriceHistory.shipping_cents, 0),
+            PriceHistory.price_cents,
             PriceHistory.in_stock,
         ).where(PriceHistory.listing_id.in_([listing_id for listing_id, _ in listings]))
     )
     changes: list[Change] = [
-        (at, listing_id, total if in_stock else None) for at, listing_id, total, in_stock in rows
+        (at, listing_id, price if in_stock else None) for at, listing_id, price, in_stock in rows
     ]
     # A shop we stopped checking must not hold the graph at its last known price forever.
     cutoff = stale_cutoff()
@@ -58,14 +58,14 @@ def lowest_over_time(changes: Sequence[Change], start: datetime) -> list[PricePo
     current: dict[int, int] = {}
     points: list[PricePoint] = []
     # The None entries sort last at equal times, so "stopped checking" wins over a price.
-    for at, listing_id, total in sorted(changes, key=lambda c: (c[0], c[2] is None)):
-        if total is None:
+    for at, listing_id, price in sorted(changes, key=lambda c: (c[0], c[2] is None)):
+        if price is None:
             current.pop(listing_id, None)
         else:
-            current[listing_id] = total
-        point = PricePoint(at=max(at, start), total_cents=min(current.values(), default=None))
+            current[listing_id] = price
+        point = PricePoint(at=max(at, start), price_cents=min(current.values(), default=None))
         if points and points[-1].at == point.at:
             points.pop()
-        if not points or points[-1].total_cents != point.total_cents:
+        if not points or points[-1].price_cents != point.price_cents:
             points.append(point)
     return points

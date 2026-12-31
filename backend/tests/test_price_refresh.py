@@ -119,7 +119,7 @@ def test_a_price_reaches_the_website(shop: Shop, client: TestClient) -> None:
     assert result.counts == {"read": 2, "not ours": 1, "saved": 1, "changed": 1, "gone": 0}
     offer = client.get("/api/v1/fragrances/dior-sauvage-edt").json()["offers"][0]
     assert offer["retailer"] == "Test Shop"
-    assert (offer["price_cents"], offer["shipping_cents"], offer["size_ml"]) == (7905, 595, 100)
+    assert (offer["price_cents"], offer["size_ml"]) == (7905, 100)
     assert shop.feed.last_success_at is not None
     assert shop.feed.feed_updated_at == SAUVAGE.updated_at
 
