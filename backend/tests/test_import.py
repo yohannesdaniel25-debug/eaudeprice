@@ -10,6 +10,7 @@ from app.models import (
     Base,
     Concentration,
     Fragrance,
+    Line,
     Listing,
     PriceHistory,
     SourceMapping,
@@ -99,3 +100,21 @@ def test_demo_history_ends_at_the_current_price(session: Session) -> None:
         .order_by(PriceHistory.observed_at.desc())
     )
     assert latest == listing.current_price_cents
+
+
+def test_fragrances_of_one_line_share_it(client: TestClient, session: Session) -> None:
+    line = replace(SAUVAGE, line="Sauvage")
+    edp = replace(line, external_id="2", concentration=Concentration.EDP)
+    import_catalog(session, FakeSource("a", line, edp))
+    # A source that knows nothing about lines must not erase them.
+    import_catalog(session, FakeSource("b", SAUVAGE))
+
+    assert session.scalar(select(func.count()).select_from(Line)) == 1
+    items = client.get("/api/v1/fragrances").json()["items"]
+    assert [i["line"] for i in items] == [{"name": "Sauvage", "slug": "dior-sauvage"}] * 2
+
+
+def test_a_fragrance_that_changes_brand_leaves_its_old_line(session: Session) -> None:
+    import_catalog(session, FakeSource("a", replace(SAUVAGE, line="Sauvage")))
+    import_catalog(session, FakeSource("a", replace(SAUVAGE, brand="Chanel")))
+    assert session.scalars(select(Fragrance)).one().line is None

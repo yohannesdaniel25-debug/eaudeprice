@@ -19,6 +19,7 @@ import {
 } from "@/lib/api";
 import { toSteps } from "@/lib/chart";
 import { describe, money, sizeLabel } from "@/lib/format";
+import { lookOf } from "@/lib/looks";
 import { bestOffer, defaultGroup, groupOffers, mergeOffers, sizeSections } from "@/lib/offers";
 
 type Props = PageProps<"/fragrance/[slug]">;
@@ -67,15 +68,17 @@ async function PricesWithLive(props: PricesProps) {
 /** `live` is null while the live stores are still being asked. */
 function Prices({ fragrance, size, now, live }: PricesProps & { live: LiveOffers | null }) {
   const { slug } = fragrance;
+  const look = lookOf(fragrance);
   const groups = groupOffers(mergeOffers(fragrance.offers, live?.offers ?? []));
   const selected = groups.find((group) => group.key === size) ?? defaultGroup(groups);
   const best = selected && bestOffer(selected.offers);
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-16 gap-y-8 py-10">
-        <Bottle className="hidden w-44 md:block" />
-        <div className="min-w-0 flex-1 basis-80">
+      {/* On phones the price goes below the bottle and the name, and uses the full width. */}
+      <div className="grid grid-cols-[4rem_minmax(0,1fr)] gap-x-5 gap-y-6 py-8 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-x-16 md:py-10">
+        <Bottle name={look.bottle} className="self-center md:row-span-2" />
+        <div className="self-center md:self-end">
           <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[17px] text-muted">
             <Link
               href={`/brand/${fragrance.brand.slug}`}
@@ -87,10 +90,16 @@ function Prices({ fragrance, size, now, live }: PricesProps & { live: LiveOffers
             </Link>
             {describe(fragrance)}
           </p>
-          <h1 className="text-[clamp(36px,5.4vw,72px)] leading-none tracking-[-0.03em] wrap-anywhere">
+          <h1
+            className={`text-[clamp(30px,5.4vw,72px)] leading-none wrap-anywhere ${
+              look.nameClass || "tracking-[-0.03em]"
+            }`}
+          >
             {fragrance.name}
           </h1>
-          <div className="mt-6 flex flex-wrap items-end gap-x-10 gap-y-4 border-t-2 border-ink pt-5">
+        </div>
+        <div className="max-md:col-span-2">
+          <div className="flex flex-wrap items-end gap-x-10 gap-y-4 border-t-2 border-ink pt-5">
             {best ? (
               <>
                 <p>

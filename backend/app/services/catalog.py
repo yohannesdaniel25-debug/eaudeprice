@@ -6,7 +6,7 @@ from enum import StrEnum
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
-from sqlalchemy.orm import Session, contains_eager
+from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.config import get_settings
 from app.models import (
@@ -23,6 +23,7 @@ from app.schemas.catalog import (
     BrandOut,
     FragranceDetail,
     FragranceSummary,
+    LineOut,
     OfferOut,
     Page,
 )
@@ -73,7 +74,10 @@ def list_fragrances(
         FragranceSort.NEWEST: (Fragrance.release_year.desc().nulls_last(), Fragrance.id),
     }[sort]
     fragrances = session.scalars(
-        query.options(contains_eager(Fragrance.brand)).order_by(*order).limit(limit).offset(offset)
+        query.options(contains_eager(Fragrance.brand), joinedload(Fragrance.line))
+        .order_by(*order)
+        .limit(limit)
+        .offset(offset)
     ).all()
 
     best = best_prices(session, [f.id for f in fragrances])
@@ -90,7 +94,7 @@ def get_fragrance(session: Session, slug: str) -> FragranceDetail | None:
         select(Fragrance)
         .join(Fragrance.brand)
         .where(Fragrance.slug == slug)
-        .options(contains_eager(Fragrance.brand))
+        .options(contains_eager(Fragrance.brand), joinedload(Fragrance.line))
     )
     if fragrance is None:
         return None
@@ -191,6 +195,7 @@ def to_summary(fragrance: Fragrance, best_price: BestPriceOut | None) -> Fragran
         slug=fragrance.slug,
         name=fragrance.name,
         brand=BrandOut.model_validate(fragrance.brand),
+        line=LineOut.model_validate(fragrance.line) if fragrance.line else None,
         concentration=fragrance.concentration,
         gender=fragrance.gender,
         release_year=fragrance.release_year,

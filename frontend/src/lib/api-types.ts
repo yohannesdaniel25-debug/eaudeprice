@@ -168,6 +168,7 @@ export interface components {
             /** Name */
             name: string;
             brand: components["schemas"]["BrandOut"];
+            line: components["schemas"]["LineOut"] | null;
             concentration: components["schemas"]["Concentration"];
             gender: components["schemas"]["Gender"] | null;
             /** Release Year */
@@ -190,6 +191,7 @@ export interface components {
             /** Name */
             name: string;
             brand: components["schemas"]["BrandOut"];
+            line: components["schemas"]["LineOut"] | null;
             concentration: components["schemas"]["Concentration"];
             gender: components["schemas"]["Gender"] | null;
             /** Release Year */
@@ -213,6 +215,13 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "unavailable";
+        };
+        /** LineOut */
+        LineOut: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
         };
         /**
          * LiveOffersOut

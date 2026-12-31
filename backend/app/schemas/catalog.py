@@ -16,6 +16,11 @@ class BrandOut(FromModel):
     slug: str
 
 
+class LineOut(FromModel):
+    name: str
+    slug: str
+
+
 class BestPriceOut(BaseModel):
     """The lowest price to own a full bottle, in stock and checked recently.
 
@@ -32,6 +37,7 @@ class FragranceSummary(BaseModel):
     slug: str
     name: str
     brand: BrandOut
+    line: LineOut | None  # None when the fragrance is not part of a line
     concentration: Concentration
     gender: Gender | None
     release_year: int | None
